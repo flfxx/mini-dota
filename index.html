@@ -72,6 +72,18 @@ h1{font-size:clamp(34px,7vw,60px);color:var(--gold);text-shadow:0 4px 0 #6b3f12,
 .book i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:2px}
 .skill small{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:9px;line-height:1.1;color:var(--mute)}
 @media (max-width:700px){.book{display:none}}
+.heroes{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.hero{padding:8px 4px;gap:4px;align-items:center;justify-content:flex-start;text-align:center;font:13px/1.2 var(--display)}
+.hero img{width:60px;height:60px}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--mute)}
+.info>b{color:var(--gold);font-family:var(--display);font-weight:400;margin-right:6px}
+.info div{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;color:var(--fg);margin-top:6px}
+.me .emb{border:0;background:center/contain no-repeat}
+.skins{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.skin{display:flex;align-items:center;gap:6px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:5px 12px 5px 6px}
+.skin i{width:20px;height:20px;border-radius:50%}
+.skin[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 12px #f0c65a77}
+#find{align-self:center;width:min(280px,100%);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font:inherit;user-select:text}
 </style>
 </head>
 <body>
@@ -99,7 +111,10 @@ h1{font-size:clamp(34px,7vw,60px);color:var(--gold);text-shadow:0 4px 0 #6b3f12,
   <h1 id="title">Міні Дота</h1>
   <p id="sub">Зруйнуй базу ворога. Спочатку треба знести його вежу.</p>
   <p><b>1.</b> Обери героя</p>
+  <input id="find" type="search" placeholder="Пошук героя" aria-label="Пошук героя" autocomplete="off">
   <div class="heroes" id="heroes"></div>
+  <div class="info" id="info"></div>
+  <div class="skins" id="skins" role="group" aria-label="Скін медальйона"></div>
   <p><b>2.</b> Обери режим</p>
   <div class="opts">
     <label>Формат <select id="size"><option value="1">1 на 1</option><option value="2">2 на 2</option></select></label>
@@ -113,7 +128,7 @@ h1{font-size:clamp(34px,7vw,60px);color:var(--gold);text-shadow:0 4px 0 #6b3f12,
     <span class="join"><input id="code" maxlength="5" placeholder="КОД" aria-label="Код кімнати" autocomplete="off"><button class="go" id="join">Приєднатися</button></span>
   </div>
   <p id="net" role="status"></p>
-  <p class="keys"><b>Права кнопка миші</b>: іти або атакувати. <b>Q, W</b>: здібності, <b>R</b>: ульта з 4 рівня. Націлюй курсором. Rot вмикається й вимикається. Invoker: три сфери (<b>Q, W, E</b>), <b>R</b> створює заклинання, <b>D, F</b> застосовують, <b>H</b> ховає рецепти. <b>1, 2, 3</b>: покупки. Біля своєї бази відновлюється здоров'я. Руни на річці дають бонус. Рошан біля річки дає Aegis (друге життя): атакуй його правою кнопкою. <b>M</b>: вимкнути звук.</p>
+  <p class="keys"><b>Права кнопка миші</b>: іти або атакувати. <b>Q, W</b>: здібності, <b>R</b>: ульта з 4 рівня. Націлюй курсором. Rot вмикається й вимикається. Invoker: три сфери (<b>Q, W, E</b>), <b>R</b> створює заклинання, <b>D, F</b> застосовують, <b>H</b> ховає рецепти. <b>1, 2, 3</b>: покупки. Біля своєї бази відновлюється здоров'я. Руни на річці дають бонус. Рошан біля річки дає Aegis (друге життя): атакуй його правою кнопкою. <b>M</b>: вимкнути звук. <b>4, 5, 6, 7</b>: фрази «ГГ», «Допоможіть», «Відступаємо», «Ізі».</p>
   <p>Золото дають за останній удар по ворогу. Досвід отримуєш, коли ворог гине поруч.</p>
 </div></div>
 <script>
@@ -130,13 +145,266 @@ const HEROES={
  invoker:{name:'Invoker',ab:'In',c:'#7b5cd6',icons:['🔵','🟣','🌀'],bars:[35,95,70],hp:500,dmg:38,range:210,rate:1.1,speed:155,desc:'Маг. Три сфери та 10 заклинань.',q:['Quas',0],w:['Wex',0],r:['Invoke',2]},
  shadowfiend:{name:'Shadow Fiend',ab:'SF',c:'#5b2233',icons:['🌑','🌘','💀'],bars:[40,85,70],hp:540,dmg:56,range:200,rate:1,speed:155,desc:'Сильна атака та удари тінню.',q:['Shadowraze (далекий)',6],w:['Shadowraze (ближній)',6],r:['Requiem of Souls',45]},
  marci:{name:'Marci',ab:'Ma',c:'#2f9d8f',icons:['🤾','🦘','👊'],bars:[70,60,30],hp:720,dmg:54,range:60,rate:1,speed:170,desc:'Боєць. Кидає ворогів і стрибає.',q:['Dispose',10],w:['Rebound',9],r:['Unleash',40]}};
+// ---------- десять нових героїв ----------
+// ai: з якої відстані бот застосовує здібність
+function add(key,name,ab,c,role,desc,stats,abilities){
+ const[hp,dmg,range,rate,speed]=stats,h={name,ab,c,role,desc,hp,dmg,range,rate,speed,icons:[],ai:{},act:{}};
+ ['q','w','r'].forEach((k,i)=>{const[label,icon,cd,ai,act]=abilities[i];h[k]=[label,cd];h.icons[i]=icon;h.ai[k]=ai;h.act[k]=act});
+ HEROES[key]=h}
+add('juggernaut','Juggernaut','Ju','#d96b2b','carry','Боєць. Крутить клинком і лікується.',[680,54,60,1,165],[
+ ['Blade Fury','🌀',14,150,a=>{a.h.fury=5;return true}],
+ ['Healing Ward','🏮',22,500,a=>{a.healZone(a.h,200,7,.05);return true}],
+ ['Omnislash','⚔️',45,300,a=>{const v=a.target(320,true);if(!v)return false;let next=0,v2=v;a.h.busy=2;
+   a.zone(2,dt=>{next-=dt;if(a.h.dead)return;if(!v2||v2.dead)v2=nearest(a.h,foes(a.h,260).filter(mobile));if(v2&&next<=0){next=.3;a.h.x=v2.x+(Math.random()<.5?-30:30);a.h.y=v2.y;clamp(a.h);ring(v2.x,v2.y,34,'#ffd27a',.2);hurt(v2,70+a.L*7,a.h)}});return true}]]);
+add('axe','Axe','Ax','#b8372e','tank','Танк. Змушує бити себе.',[900,50,60,1.2,155],[
+ ["Berserker's Call",'📣',14,170,a=>{ring(a.h.x,a.h.y,180,'#ff4a3a');for(const v of a.area(a.h,180)){v.taunt=2.2;v.by=a.h;v.target=a.h}a.h.guard=3;return true}],
+ ['Battle Hunger','🩸',10,420,a=>{const v=a.target(430);if(!v)return false;v.slow=Math.max(v.slow,5);a.dot(v,5,25+a.L*3,'#ff4a3a');return true}],
+ ['Culling Blade','🪓',30,140,a=>{const v=a.target(150,true);if(!v)return false;const kill=v.hp<=300+a.L*25;burst(v.x,v.y,'#ff4a3a',45,300);shake=Math.max(shake,.35);hurt(v,kill?1e5:150+a.L*10,a.h);if(kill)a.h.cool.r=-1;return true}]]);
+add('crystalmaiden','Crystal Maiden','CM','#58b7e8','support','Підтримка. Заморожує ворогів.',[500,40,200,1.1,150],[
+ ['Crystal Nova','❄️',9,440,a=>{const c=a.at(450);ring(c.x,c.y,130,'#a8e6ff');burst(c.x,c.y,'#d8f6ff',45,240);for(const v of a.area(c,130)){v.slow=Math.max(v.slow,3);hurt(v,100+a.L*12,a.h)}return true}],
+ ['Frostbite','🧊',12,380,a=>{const v=a.target(390);if(!v)return false;v.stun=Math.max(v.stun,2);a.dot(v,2,60+a.L*6,'#a8e6ff');return true}],
+ ['Freezing Field','🌨️',45,300,a=>{const h=a.h;h.busy=4;let next=0;ring(h.x,h.y,320,'#a8e6ff66',4);
+   a.zone(4,dt=>{if(h.dead||h.stun>0){h.busy=0;return false}next-=dt;if(next<=0){next=.15;const an=Math.random()*7,m=60+Math.random()*260,x=h.x+Math.cos(an)*m,y=h.y+Math.sin(an)*m;ring(x,y,70,'#d8f6ff',.25);burst(x,y,'#d8f6ff',8,120);for(const v of a.area({x,y},70)){v.slow=Math.max(v.slow,1);hurt(v,50+a.L*5,h)}}});return true}]]);
+add('zeus','Zeus','Ze','#e6c233','mage','Маг. Блискавки по всій карті.',[500,42,210,1.1,155],[
+ ['Arc Lightning','⚡',5,420,a=>{const v=a.target(430);if(!v)return false;a.chain(v,5,v=>hurt(v,80+a.L*9,a.h),'#fff27a');return true}],
+ ['Lightning Bolt','🌩️',9,420,a=>{const v=a.target(450);if(!v)return false;fx.push({x:v.x,y:v.y-450,x2:v.x,y2:v.y,color:'#fff27a',t:.3,life:.3});v.stun=Math.max(v.stun,.5);hurt(v,150+a.L*15,a.h);return true}],
+ ["Thundergod's Wrath",'🌪️',60,2400,a=>{const list=heroes().filter(v=>v.team!==a.h.team&&!v.dead);if(!list.length)return false;shake=.5;for(const v of list){fx.push({x:v.x,y:v.y-500,x2:v.x,y2:v.y,color:'#fff27a',t:.45,life:.45});burst(v.x,v.y,'#fff27a',35,260);hurt(v,230+a.L*20,a.h)}return true}]]);
+add('phantomassassin','Phantom Assassin','PA','#3fa79a','carry','Вбивця. Підкрадається та критує.',[560,58,60,.95,170],[
+ ['Stifling Dagger','🗡️',7,430,a=>{const v=a.target(450);if(!v)return false;v.slow=Math.max(v.slow,2.5);shots.push({x:a.h.x,y:a.h.y,target:v,dmg:70+a.h.dmg*.6,by:a.h,speed:900,r:7});return true}],
+ ['Phantom Strike','💨',10,420,a=>{const v=a.target(440);if(!v)return false;a.h.x=v.x+(a.h.team?30:-30);a.h.y=v.y;clamp(a.h);a.h.alacrity=3;a.h.target=v;a.h.move=null;burst(a.h.x,a.h.y,'#7df0df',30);return true}],
+ ['Coup de Grace','💀',35,200,a=>{a.h.dd=6;burst(a.h.x,a.h.y,'#ff3355',40);return true}]]);
+add('earthshaker','Earthshaker','ES','#a8743a','support','Контроль. Оглушує натовп.',[720,50,60,1.2,150],[
+ ['Fissure','⛰️',12,420,a=>{a.line({speed:1400,life:.35,dmg:100+a.L*12,r:28,stun:1.4,color:'#c99a5a'});return true}],
+ ['Enchant Totem','🪵',9,130,a=>{a.h.dd=4;ring(a.h.x,a.h.y,45,'#e8c15a');return true}],
+ ['Echo Slam','💥',45,230,a=>{const list=a.area(a.h,280);ring(a.h.x,a.h.y,280,'#e8a04a',.6);burst(a.h.x,a.h.y,'#e8a04a',80,480,7);shake=.6;for(const v of list)hurt(v,170+a.L*14+25*Math.min(8,list.length),a.h);return true}]]);
+add('witchdoctor','Witch Doctor','WD','#8e5bc0','support','Підтримка. Лікує та проклинає.',[500,40,200,1.1,155],[
+ ['Paralyzing Cask','🏺',12,420,a=>{const v=a.target(430);if(!v)return false;a.chain(v,4,v=>{v.stun=Math.max(v.stun,1);hurt(v,60+a.L*7,a.h)},'#d67bff');return true}],
+ ['Voodoo Restoration','💚',16,600,a=>{a.healZone(a.h,220,6,.04,true);return true}],
+ ['Death Ward','🔮',45,350,a=>{const c=a.at(250),u=unit({kind:'creep',spirit:true,ward:true,life:8,team:a.h.team,x:c.x,y:c.y,r:15,hp:400,dmg:55+a.L*7,range:300,rate:.35,speed:0});clamp(u);burst(u.x,u.y,'#d67bff',35);return true}]]);
+add('slark','Slark','Sl','#2f6f8f','carry','Спритний. Стрибає та ховається.',[600,52,60,1,175],[
+ ['Dark Pact','🫧',9,180,a=>{const h=a.h;ring(h.x,h.y,150,'#6a7cff',1);a.later(1,()=>{if(h.dead)return;h.stun=h.slow=h.silence=h.disarm=0;ring(h.x,h.y,150,'#9aa8ff');for(const v of a.area(h,150))hurt(v,130+a.L*12,h)});return true}],
+ ['Pounce','🦈',11,380,a=>{const c=a.at(330);a.h.x=c.x;a.h.y=c.y;clamp(a.h);a.h.move=null;ring(a.h.x,a.h.y,90,'#6ac8ff');for(const v of a.area(a.h,90)){v.stun=Math.max(v.stun,1.2);hurt(v,70+a.L*8,a.h)}return true}],
+ ['Shadow Dance','🌑',40,250,a=>{a.h.ghost=5;a.healZone(a.h,10,5,.07,true);return true}]]);
+add('tidehunter','Tidehunter','Ti','#3d8a52','tank','Танк. Накриває всіх хвилею.',[880,48,60,1.2,150],[
+ ['Gush','💧',9,420,a=>{const v=a.target(430);if(!v)return false;v.slow=Math.max(v.slow,3);burst(v.x,v.y,'#6ac8ff',30);hurt(v,100+a.L*12,a.h);return true}],
+ ['Anchor Smash','⚓',6,130,a=>{ring(a.h.x,a.h.y,150,'#8fd8f0');for(const v of a.area(a.h,150))hurt(v,80+a.L*10+a.h.dmg*.5,a.h);return true}],
+ ['Ravage','🌊',55,280,a=>{ring(a.h.x,a.h.y,340,'#6ac8ff',.7);burst(a.h.x,a.h.y,'#6ac8ff',90,560,7);shake=.6;for(const v of a.area(a.h,340)){v.stun=Math.max(v.stun,2);hurt(v,180+a.L*16,a.h)}return true}]]);
+add('puck','Puck','Pk','#d65fc0','mage','Маг. Невловимий, тримає в петлі.',[500,40,210,1.1,165],[
+ ['Illusory Orb','🔮',8,450,a=>{a.line({speed:550,life:1.2,dmg:100+a.L*12,r:30,color:'#ff9ae8'});return true}],
+ ['Waning Rift','✨',11,300,a=>{const c=a.at(260);a.h.x=c.x;a.h.y=c.y;clamp(a.h);a.h.move=null;ring(a.h.x,a.h.y,130,'#ff9ae8');burst(a.h.x,a.h.y,'#ff9ae8',35);for(const v of a.area(a.h,130)){v.silence=Math.max(v.silence,2);hurt(v,90+a.L*10,a.h)}return true}],
+ ['Dream Coil','➰',45,420,a=>{const c=a.at(450),list=a.area(c,170);ring(c.x,c.y,170,'#c07aff',3);for(const v of list){v.stun=Math.max(v.stun,.8);fx.push({x:c.x,y:c.y,x2:v.x,y2:v.y,color:'#c07aff',t:.5,life:.5});hurt(v,100+a.L*10,a.h)}
+   a.later(3,()=>{for(const v of list)if(!v.dead&&dist(v,c)<230){v.stun=Math.max(v.stun,1.8);burst(v.x,v.y,'#c07aff',30);hurt(v,150+a.L*12,a.h)}});return true}]]);
+
+// ---------- ще десять героїв ----------
+// союзний герой під курсором, інакше сам
+const ally=(a,aim)=>heroes().find(u=>!u.dead&&u.team===a.h.team&&dist(u,aim)<90&&dist(u,a.h)<500)||a.h;
+const hit=(a,c,r,dmg,color,effect)=>{ring(c.x,c.y,r,color);burst(c.x,c.y,color,30,r*1.8);for(const v of a.area(c,r)){effect?.(v);hurt(v,dmg,a.h)}};
+const stun=(v,t)=>v.stun=Math.max(v.stun,t),slow=(v,t)=>v.slow=Math.max(v.slow,t);
+add('windranger','Windranger','Wr','#7fae45','carry','Стрілець. Швидка й влучна.',[520,46,240,1,170],[
+ ['Shackleshot','🪢',11,420,a=>{const v=a.target(440);if(!v)return false;hit(a,v,110,60+a.L*8,'#b6e27a',u=>stun(u,1.8));return true}],
+ ['Windrun','🍃',13,300,a=>{a.h.haste=a.h.guard=4;burst(a.h.x,a.h.y,'#b6e27a',35);return true}],
+ ['Focus Fire','🏹',40,300,a=>{a.h.alacrity=9;a.h.unleash=9;ring(a.h.x,a.h.y,55,'#e8ff8a');return true}]]);
+add('mirana','Mirana','Mi','#6d8fd6','carry','Стрілець. Стріла через пів карти.',[560,48,230,1,160],[
+ ['Starstorm','🌠',10,260,a=>{const h=a.h;ring(h.x,h.y,260,'#bcd0ff',.8);a.later(.5,()=>{for(const v of a.area(h,260)){fx.push({x:v.x+80,y:v.y-300,x2:v.x,y2:v.y,color:'#bcd0ff',t:.3,life:.3});hurt(v,100+a.L*11,h)}});return true}],
+ ['Sacred Arrow','➶',13,800,a=>{a.line({speed:650,life:1.6,dmg:90+a.L*10,r:24,stun:2.2,color:'#e6eeff'});return true}],
+ ['Moonlight Shadow','🌙',50,350,a=>{for(const u of heroes())if(!u.dead&&u.team===a.h.team){u.ghost=7;u.haste=7;u.target=null;burst(u.x,u.y,'#bcd0ff',30)}return true}]]);
+add('sven','Sven','Sv','#4a78b5','carry','Боєць. Одним ударом валить з ніг.',[760,56,60,1.2,155],[
+ ['Storm Hammer','🔨',12,380,a=>{const v=a.target(400);if(!v)return false;hit(a,v,130,90+a.L*11,'#8fd0ff',u=>stun(u,1.5));return true}],
+ ['Warcry','📯',18,300,a=>{for(const u of heroes())if(!u.dead&&u.team===a.h.team&&dist(u,a.h)<450){u.guard=u.haste=6;burst(u.x,u.y,'#8fd0ff',20)}return true}],
+ ["God's Strength",'💪',45,200,a=>{a.h.dd=10;ring(a.h.x,a.h.y,70,'#ff5a4a',.8);burst(a.h.x,a.h.y,'#ff5a4a',50);return true}]]);
+add('riki','Riki','Ri','#8a4fb0','carry','Вбивця. Дим і удари в спину.',[560,58,60,.95,170],[
+ ['Smoke Screen','🌫️',12,380,a=>{const c=a.at(400);ring(c.x,c.y,130,'#9a8ab0',5);a.zone(5,()=>{if(Math.random()<.6)burst(c.x+Math.random()*200-100,c.y+Math.random()*120-60,'#6d6480',2,30,9,.8);for(const v of a.area(c,130)){v.silence=Math.max(v.silence,.2);slow(v,.2)}});return true}],
+ ['Blink Strike','🗡️',9,420,a=>{const v=a.target(450);if(!v)return false;a.h.x=v.x+(a.h.team?-30:30);a.h.y=v.y;clamp(a.h);a.h.target=v;a.h.move=null;burst(v.x,v.y,'#d4a8ff',30);hurt(v,80+a.L*10,a.h);return true}],
+ ['Tricks of the Trade','🎭',40,200,a=>{const h=a.h;h.busy=3;let next=0;a.zone(3,dt=>{if(h.dead||h.stun>0){h.busy=0;return false}next-=dt;if(next<=0){next=.5;hit(a,h,220,60+a.L*6+h.dmg*.4,'#d4a8ff')}});return true}]]);
+add('necrophos','Necrophos','Ne','#7d9a3a','mage','Маг. Лікується чужою шкодою.',[580,42,200,1.1,150],[
+ ['Death Pulse','🟢',7,250,a=>{hit(a,a.h,270,80+a.L*10,'#a6e04a');a.h.hp=Math.min(a.h.max,a.h.hp+80+a.L*10);return true}],
+ ['Ghost Shroud','👘',15,250,a=>{a.h.guard=5;a.healZone(a.h,10,5,.05,true);return true}],
+ ["Reaper's Scythe",'⚰️',50,420,a=>{const v=a.target(440,true);if(!v)return false;stun(v,1.2);a.later(1.2,()=>{if(!v.dead){shake=.4;burst(v.x,v.y,'#a6e04a',50,300);hurt(v,100+(v.max-v.hp)*.8,a.h)}});return true}]]);
+add('lich','Lich','Lc','#4fc3d9','support','Підтримка. Холод і щит.',[500,40,200,1.1,150],[
+ ['Frost Blast','🥶',9,420,a=>{const v=a.target(440);if(!v)return false;hit(a,v,120,90+a.L*10,'#a8f0ff',u=>slow(u,3));hurt(v,40+a.L*4,a.h);return true}],
+ ['Frost Shield','🛡️',14,350,(a)=>{a.h.guard=6;for(const u of heroes())if(u.team===a.h.team&&!u.dead&&dist(u,a.h)<350)u.guard=6;ring(a.h.x,a.h.y,60,'#a8f0ff',.8);return true}],
+ ['Chain Frost','🔷',50,420,a=>{const first=a.target(450);if(!first)return false;let v=first,from=a.h,n=0,next=0;
+   a.zone(3,dt=>{next-=dt;if(next>0)return;next=.35;if(!v||n++>=8)return false;fx.push({x:from.x,y:from.y,x2:v.x,y2:v.y,color:'#7df0ff',t:.3,life:.3});burst(v.x,v.y,'#7df0ff',25);slow(v,2);hurt(v,150+a.L*12,a.h);from=v;
+     v=nearest(from,units.filter(u=>!u.dead&&u!==from&&u.team!==a.h.team&&mobile(u)&&dist(u,from)<350))});return true}]]);
+add('ursa','Ursa','Ur','#9a6a3a','carry','Боєць. Дуже швидкі лапи.',[700,52,60,1.05,165],[
+ ['Earthshock','🌍',10,170,a=>{hit(a,a.h,180,90+a.L*10,'#c99a5a',u=>slow(u,3));return true}],
+ ['Overpower','🐾',12,160,a=>{a.h.alacrity=a.h.unleash=4;burst(a.h.x,a.h.y,'#ffb45a',35);return true}],
+ ['Enrage','😤',40,180,a=>{a.h.guard=a.h.dd=6;a.h.stun=a.h.slow=0;ring(a.h.x,a.h.y,65,'#ff4a3a',.8);return true}]]);
+add('bristleback','Bristleback','Br','#c2703f','tank','Танк. Чим довше бій, тим гірше.',[840,46,60,1.2,155],[
+ ['Viscous Nasal Goo','🟡',6,350,a=>{const v=a.target(370);if(!v)return false;slow(v,4);a.dot(v,4,20+a.L*3,'#d9d94a');return true}],
+ ['Quill Spray','🦔',4,200,a=>{hit(a,a.h,220,55+a.L*7,'#ffd9a0');return true}],
+ ['Warpath','🔥',40,250,a=>{a.h.alacrity=a.h.haste=a.h.guard=10;burst(a.h.x,a.h.y,'#ff7a3a',50);return true}]]);
+add('ogremagi','Ogre Magi','OM','#3f7fc2','support','Живучий маг. Б\'є кілька разів.',[760,50,60,1.2,155],[
+ ['Fireblast','🧨',9,380,a=>{const v=a.target(390);if(!v)return false;stun(v,1.2);burst(v.x,v.y,'#ff8a3d',30);hurt(v,110+a.L*12,a.h);return true}],
+ ['Ignite','♨️',12,420,a=>{const v=a.target(440);if(!v)return false;hit(a,v,100,20,'#ff8a3d',u=>{slow(u,5);a.dot(u,5,28+a.L*3,'#ff8a3d')});return true}],
+ ['Multicast','🎲',45,350,a=>{const v=a.target(370);if(!v)return false;let n=0,next=0;a.zone(1.6,dt=>{next-=dt;if(next>0)return;next=.4;if(v.dead||n++>=4)return false;stun(v,.5);burst(v.x,v.y,'#ffcf3d',35);hurt(v,100+a.L*10,a.h)});return true}]]);
+add('dazzle','Dazzle','Dz','#c04fa0','support','Підтримка. Не дає союзнику померти.',[500,42,210,1.1,155],[
+ ['Poison Touch','☠️',9,420,a=>{const v=a.target(440);if(!v)return false;slow(v,4);a.dot(v,4,30+a.L*4,'#ff6ad0');return true}],
+ ['Shadow Wave','💗',10,420,a=>{const list=heroes().filter(u=>!u.dead&&u.team===a.h.team&&dist(u,a.h)<450);for(const u of list){u.hp=Math.min(u.max,u.hp+90+a.L*10);hit(a,u,110,70+a.L*8,'#ff9ae0')}return true}],
+ ['Shallow Grave','🪦',40,300,a=>{const v=ally(a,a.aim);v.grave=5;ring(v.x,v.y,60,'#ff9ae0',1);burst(v.x,v.y,'#ff9ae0',45);return true}]]);
+
+// ---------- шаблони здібностей і ще двадцять героїв ----------
+// e: стани на ворогах {stun,slow,silence,disarm} у секундах, dot: шкода за секунду
+const afflict=(a,v,e={})=>{for(const k of['stun','slow','silence','disarm'])if(e[k])v[k]=Math.max(v[k],e[k]);if(e.dot)a.dot(v,4,e.dot+a.L*3,e.color||'#a6e04a')};
+const dm=(a,n)=>n+a.L*Math.round(n/10);
+const T={
+ bolt:(range,n,color,e)=>a=>{const v=a.target(range);if(!v)return false;fx.push({x:a.h.x,y:a.h.y,x2:v.x,y2:v.y,color,t:.25,life:.25});burst(v.x,v.y,color,28);afflict(a,v,e);hurt(v,dm(a,n),a.h);return true},
+ nova:(r,n,color,e)=>a=>{hit(a,a.h,r,dm(a,n),color,v=>afflict(a,v,e));return true},
+ blast:(range,r,n,color,e,delay=0)=>a=>{const c=a.at(range),go=()=>{hit(a,c,r,dm(a,n),color,v=>afflict(a,v,e));if(r>150)shake=Math.max(shake,.4)};if(delay){ring(c.x,c.y,r,color,delay);a.later(delay,go)}else go();return true},
+ line:(speed,life,r,n,color,stunFor=0)=>a=>{a.line({speed,life,r,dmg:dm(a,n),stun:stunFor,color});return true},
+ buff:(states,color)=>a=>{Object.assign(a.h,states);ring(a.h.x,a.h.y,60,color,.6);burst(a.h.x,a.h.y,color,35);return true},
+ team:(states,color)=>a=>{for(const u of heroes())if(!u.dead&&u.team===a.h.team&&dist(u,a.h)<500){Object.assign(u,states);burst(u.x,u.y,color,22)}return true},
+ dash:(range,r,n,color,e)=>a=>{const c=a.at(range);a.h.x=c.x;a.h.y=c.y;clamp(a.h);a.h.move=null;hit(a,a.h,r,dm(a,n),color,v=>afflict(a,v,e));return true},
+ summon:(count,hp,dmg,range,life,color)=>a=>{for(let i=0;i<count;i++){const u=unit({kind:'creep',spirit:true,life,team:a.h.team,x:a.h.x+40,y:a.h.y+(i-(count-1)/2)*45,r:15,hp:hp+a.L*30,dmg:dmg+a.L*3,range,rate:1,speed:115});clamp(u);burst(u.x,u.y,color,25)}return true}};
+const A=(name,icon,cd,ai,act)=>[name,icon,cd,ai,act];
+add('antimage','Anti-Mage','AM','#7a6ad0','carry','Боєць. Стрибає й глушить магів.',[580,54,60,.95,170],[
+ A('Mana Break','💠',8,120,T.nova(130,80,'#a48cff',{silence:2})),A('Blink','✨',7,420,T.dash(360,60,20,'#c8b8ff')),A('Mana Void','🕳️',45,420,T.blast(420,170,260,'#8a5cff',{stun:.5},.4))]);
+add('drowranger','Drow Ranger','Dr','#5aa0c8','carry','Стрілець. Крижані стріли.',[520,52,250,.95,160],[
+ A('Frost Arrows','🏹',6,300,T.bolt(380,80,'#a8e6ff',{slow:3})),A('Gust','🌬️',12,300,T.line(700,.45,60,60,'#e6f6ff',.4)),A('Marksmanship','🎯',40,320,T.buff({alacrity:10,aim:10},'#a8e6ff'))]);
+add('luna','Luna','Lu','#8f7fd8','carry','Вершниця місяця. Промені з неба.',[560,48,220,1,170],[
+ A('Lucent Beam','🌙',7,420,T.bolt(430,110,'#cfc4ff',{stun:.7})),A('Moon Glaives','🪃',10,250,T.nova(260,80,'#cfc4ff')),A('Eclipse','🌘',50,380,a=>{let n=0,next=0;a.zone(2.4,dt=>{next-=dt;if(next>0)return;next=.25;const list=a.area(a.h,420);if(a.h.dead||n++>=9)return false;const v=list[Math.random()*list.length|0];if(!v)return;fx.push({x:v.x,y:v.y-420,x2:v.x,y2:v.y,color:'#e6dcff',t:.2,life:.2});burst(v.x,v.y,'#cfc4ff',18);hurt(v,dm(a,80),a.h)});return true})]);
+add('viper','Viper','Vi','#58b04a','mage','Отрута й сповільнення.',[580,44,210,1.1,150],[
+ A('Poison Attack','🐍',6,350,T.bolt(380,40,'#7de05a',{slow:3,dot:25})),A('Nethertoxin','🧪',12,420,T.blast(440,140,70,'#7de05a',{silence:3,dot:20},.3)),A('Viper Strike','☣️',40,420,T.bolt(440,120,'#3fff6a',{slow:6,dot:70}))]);
+add('lifestealer','Lifestealer','LS','#b0452f','carry','Боєць. Забирає чуже здоров\'я.',[720,52,60,1.05,160],[
+ A('Rage','😡',15,200,T.buff({alacrity:5,guard:5},'#ff5a3a')),A('Open Wounds','🩸',11,380,T.bolt(400,60,'#ff5a3a',{slow:4,dot:30})),A('Feast','🍖',30,150,a=>{const v=a.target(160);if(!v)return false;const n=dm(a,150)+v.max*.15;hurt(v,n,a.h);a.h.hp=Math.min(a.h.max,a.h.hp+n);burst(v.x,v.y,'#ff3020',45);return true})]);
+add('wraithking','Wraith King','WK','#4fbf8a','tank','Танк. Повстає після смерті.',[860,52,60,1.2,150],[
+ A('Wraithfire Blast','💚',11,380,T.bolt(400,90,'#6dffb0',{stun:1.6,dot:15})),A('Summon Skeletons','💀',20,350,T.summon(3,180,18,50,18,'#6dffb0')),A('Reincarnation','👑',70,300,a=>{if(a.h.aegis)return false;a.h.aegis=true;burst(a.h.x,a.h.y,'#6dffb0',60);return true})]);
+add('dragonknight','Dragon Knight','DK','#c24a3a','tank','Танк. Перетворюється на дракона.',[840,50,60,1.2,150],[
+ A('Breathe Fire','🔥',9,320,T.line(700,.5,55,100,'#ff8a3d')),A('Dragon Tail','🛡️',10,130,T.bolt(150,60,'#ffcf3d',{stun:2.2})),A('Elder Dragon Form','🐉',55,300,T.buff({aim:12,dd:12,guard:12},'#ff5a3a'))]);
+add('centaur','Centaur Warrunner','Ce','#a87848','tank','Танк. Топче та мчить.',[920,50,60,1.25,150],[
+ A('Hoof Stomp','🐎',12,150,T.nova(170,80,'#c99a5a',{stun:1.8})),A('Double Edge','⚔️',7,140,T.bolt(150,150,'#ff8a5a')),A('Stampede','🏇',50,350,T.team({haste:6,guard:6},'#ffd27a'))]);
+add('kunkka','Kunkka','Ku','#3a6fa8','carry','Капітан. Викликає корабель.',[740,54,60,1.2,150],[
+ A('Torrent','⛲',10,420,T.blast(450,110,100,'#6ac8ff',{stun:1.5,slow:3},1.3)),A('Tidebringer','🌊',7,160,T.nova(180,110,'#8fd8f0')),A('Ghostship','⛵',45,600,T.line(420,2,80,220,'#9ff0d0',1.2))]);
+add('timbersaw','Timbersaw','Tb','#c2862f','tank','Танк із пилками.',[780,48,60,1.2,155],[
+ A('Whirling Death','⚙️',7,170,T.nova(190,100,'#ffb04a',{slow:2})),A('Timber Chain','⛓️',10,450,T.dash(420,90,90,'#c9c9c9')),A('Chakram','🔄',35,420,a=>{const c=a.at(430);ring(c.x,c.y,110,'#ffb04a',5);a.zone(5,dt=>{if(Math.random()<.4)burst(c.x,c.y,'#ffb04a',4,200,3,.3);for(const v of a.area(c,110)){v.slow=Math.max(v.slow,.3);hurt(v,(70+a.L*7)*dt,a.h)}});return true})]);
+add('warlock','Warlock','Wl','#a0522d','support','Підтримка. Кличе голема.',[560,42,200,1.1,150],[
+ A('Shadow Word','📜',12,420,a=>{const u=ally(a,a.aim),v=a.target(450);if(u===a.h&&v)afflict(a,v,{dot:45});else a.healZone(u,10,6,.05,true);burst(u.x,u.y,'#ffcf70',25);return true}),A('Upheaval','🌋',16,420,T.blast(430,170,60,'#ff8a3d',{slow:5,dot:20})),A('Chaotic Offering','👹',60,350,a=>{T.blast(300,150,120,'#7dff5a',{stun:1.2})(a);T.summon(1,900,60,70,25,'#7dff5a')(a);return true})]);
+add('jakiro','Jakiro','Ja','#4a9ab8','support','Двоголовий. Лід і вогонь.',[600,42,200,1.2,150],[
+ A('Dual Breath','🐲',10,330,T.line(550,.65,60,110,'#a8e6ff',.2)),A('Ice Path','🧊',13,450,T.line(1200,.45,34,50,'#d8f6ff',1.8)),A('Macropyre','🔥',50,420,a=>{const o={x:a.h.x,y:a.h.y},to=a.at(500),pts=[1,2,3,4,5].map(i=>({x:o.x+(to.x-o.x)*i/5,y:o.y+(to.y-o.y)*i/5}));for(const c of pts)ring(c.x,c.y,70,'#ff7a1a',6);a.zone(6,dt=>{for(const c of pts){if(Math.random()<.15)burst(c.x,c.y,'#ff7a1a',5,90,6);for(const v of a.area(c,55))hurt(v,(45+a.L*5)*dt,a.h)}});return true})]);
+add('disruptor','Disruptor','Di','#4f7fe0','support','Контроль. Заганяє в бурю.',[500,40,210,1.1,150],[
+ A('Thunder Strike','⚡',10,420,T.bolt(450,70,'#8ab8ff',{slow:3,dot:35})),A('Kinetic Field','⭕',13,420,T.blast(450,140,40,'#8ab8ff',{stun:2},.9)),A('Static Storm','🌩️',50,420,a=>{const c=a.at(450);ring(c.x,c.y,190,'#8ab8ff',5);a.zone(5,dt=>{if(Math.random()<.5)burst(c.x+Math.random()*300-150,c.y+Math.random()*200-100,'#bcd6ff',4,120);for(const v of a.area(c,190)){v.silence=Math.max(v.silence,.2);hurt(v,(55+a.L*6)*dt,a.h)}});return true})]);
+add('vengefulspirit','Vengeful Spirit','VS','#6a5ab0','support','Міняється місцями з ворогом.',[560,46,200,1.1,160],[
+ A('Magic Missile','💜',10,420,T.bolt(430,90,'#b8a8ff',{stun:1.5})),A('Wave of Terror','👁️',11,450,T.line(900,.55,50,70,'#b8a8ff')),A('Nether Swap','🔁',40,450,a=>{const v=a.target(470,true);if(!v)return false;const{x,y}=a.h;a.h.x=v.x;a.h.y=v.y;v.x=x;v.y=y;v.move=v.target=null;stun(v,.6);burst(x,y,'#b8a8ff',35);burst(a.h.x,a.h.y,'#b8a8ff',35);return true})]);
+add('skywrath','Skywrath Mage','SM','#d8a83a','mage','Маг. Нищівні удари з неба.',[480,40,210,1.1,160],[
+ A('Arcane Bolt','🟡',4,420,T.bolt(450,70,'#ffe27a')),A('Ancient Seal','🔕',13,420,T.bolt(430,50,'#ffe27a',{silence:3.5})),A('Mystic Flare','🎇',45,450,a=>{const c=a.at(480);ring(c.x,c.y,90,'#ffe27a',2);a.zone(2,dt=>{burst(c.x+Math.random()*140-70,c.y+Math.random()*100-50,'#fff3b0',4,120);const list=a.area(c,90);for(const v of list)hurt(v,(260+a.L*20)*dt/Math.max(1,list.length),a.h)});return true})]);
+add('leshrac','Leshrac','Le','#3fae9a','mage','Маг. Все навколо вибухає.',[540,40,200,1.1,155],[
+ A('Split Earth','🪨',10,420,T.blast(450,110,110,'#7df0d0',{stun:1.6},.7)),A('Lightning Storm','⚡',8,420,a=>{const v=a.target(450);if(!v)return false;a.chain(v,4,u=>{slow(u,1);hurt(u,dm(a,90),a.h)},'#7df0d0');return true}),A('Pulse Nova','💫',40,200,a=>{let next=0;a.zone(7,dt=>{next-=dt;if(a.h.dead)return false;if(next<=0){next=1;hit(a,a.h,220,dm(a,70),'#7df0d0')}});return true})]);
+add('queenofpain','Queen of Pain','QP','#b83a68','mage','Маг. Телепорт і крик.',[520,46,200,1.05,165],[
+ A('Shadow Strike','🗡️',9,420,T.bolt(440,70,'#ff6a9a',{slow:3,dot:30})),A('Scream of Pain','😱',8,240,T.nova(260,100,'#ff6a9a')),A('Sonic Wave','📡',45,450,T.line(650,.9,90,280,'#ff9ac0'))]);
+add('emberspirit','Ember Spirit','Em','#e0662a','carry','Боєць. Вогняні ланцюги.',[600,52,60,1,170],[
+ A('Searing Chains','🔗',11,160,T.nova(180,50,'#ff8a2a',{stun:1.6,dot:25})),A('Flame Guard','🛡️',16,220,a=>{a.h.burn=6;a.h.guard=6;ring(a.h.x,a.h.y,130,'#ff8a2a');return true}),A('Fire Remnant','🔥',30,500,T.dash(500,150,220,'#ffab3d'))]);
+add('stormspirit','Storm Spirit','SS','#3a8ae0','mage','Маг. Літає блискавкою.',[540,44,190,1.1,165],[
+ A('Static Remnant','🔵',5,200,T.blast(0,150,100,'#6ab8ff',{},.8)),A('Electric Vortex','🌀',14,330,a=>{const v=a.target(340);if(!v)return false;v.x=a.h.x+(v.x-a.h.x)*.4;v.y=a.h.y+(v.y-a.h.y)*.4;v.move=v.target=null;stun(v,1.4);burst(v.x,v.y,'#6ab8ff',30);return true}),A('Ball Lightning','⚡',25,550,T.dash(550,120,190,'#9ad0ff'))]);
+add('lycan','Lycan','Ly','#8a8a9a','carry','Кличе вовків і стає звіром.',[700,50,60,1.05,160],[
+ A('Summon Wolves','🐺',18,350,T.summon(2,260,24,50,20,'#c9c9d8')),A('Howl','🌕',16,300,T.team({alacrity:6},'#c9c9d8')),A('Shapeshift','🐾',55,250,T.buff({haste:10,dd:10},'#ff5a4a'))]);
+
+// ---------- ще двадцять героїв ----------
+// стійка зона: шкода за секунду й стани, поки ворог усередині
+const field=(range,r,t,n,color,e={})=>a=>{const c=a.at(range);ring(c.x,c.y,r,color,t);a.zone(t,dt=>{if(Math.random()<.4)burst(c.x+Math.random()*r-r/2,c.y+Math.random()*r-r/2,color,3,80,5);for(const v of a.area(c,r)){for(const k in e)v[k]=Math.max(v[k],e[k]);hurt(v,(n+a.L*Math.round(n/10))*dt,a.h)}});return true};
+const pull=(v,c,share)=>{v.x=c.x+(v.x-c.x)*share;v.y=c.y+(v.y-c.y)*share;v.move=v.target=null;clamp(v)};
+const vortex=(range,r,n,color,hold)=>a=>{const c=range?a.at(range):a.h;ring(c.x,c.y,r,color,.8);for(const v of a.area(c,r)){pull(v,c,.2);stun(v,hold);burst(v.x,v.y,color,18);hurt(v,dm(a,n),a.h)}shake=Math.max(shake,.35);return true};
+const heal=(n,color,extra)=>a=>{const u=ally(a,a.aim);u.hp=Math.min(u.max,u.hp+dm(a,n));if(extra)Object.assign(u,extra);ring(u.x,u.y,55,color,.6);burst(u.x,u.y,color,35);return true};
+add('abaddon','Abaddon','Ab','#4fb0b8','tank','Танк. Рятує щитом.',[800,48,60,1.15,155],[
+ A('Mist Coil','🌫️',7,420,T.bolt(430,100,'#7df0f0')),A('Aphotic Shield','🔰',12,350,heal(60,'#7df0f0',{guard:6,stun:0,silence:0})),A('Borrowed Time','⏳',60,200,a=>{a.h.grave=5;a.healZone(a.h,10,5,.1,true);return true})]);
+add('beastmaster','Beastmaster','Be','#8a6a48','tank','Повелитель звірів.',[760,50,60,1.15,155],[
+ A('Wild Axes','🪓',9,420,T.line(700,.65,45,110,'#e8c15a')),A('Call of the Wild','🦅',18,350,T.summon(2,220,22,60,20,'#c99a5a')),A('Primal Roar','🦁',50,380,T.bolt(400,160,'#ff8a3d',{stun:2.8}))]);
+add('bountyhunter','Bounty Hunter','BH','#b8862f','carry','Мисливець за золотом.',[580,52,60,1,170],[
+ A('Shuriken Toss','⭐',8,430,T.bolt(450,100,'#ffd54a',{stun:.4})),A('Shadow Walk','🥷',14,380,T.buff({ghost:6,haste:6},'#c9a26a')),A('Track','💰',30,420,a=>{const v=a.target(450,true);if(!v)return false;v.slow=Math.max(v.slow,4);a.h.gold+=90;a.h.earned+=90;a.dot(v,5,25+a.L*3,'#ffd54a');return true})]);
+add('broodmother','Broodmother','Bm','#6a3a5a','carry','Павучиха з виводком.',[640,48,60,1.05,165],[
+ A('Spawn Spiderlings','🕷️',14,380,T.summon(3,120,14,50,14,'#b86a9a')),A('Spin Web','🕸️',15,420,field(430,150,7,12,'#e6e6f0',{slow:.3})),A('Insatiable Hunger','🦷',40,200,a=>{a.h.alacrity=a.h.dd=8;a.healZone(a.h,10,8,.04,true);return true})]);
+add('chaosknight','Chaos Knight','CK','#c0392b','carry','Лицар із власними копіями.',[760,54,60,1.15,155],[
+ A('Chaos Bolt','🎲',11,400,a=>T.bolt(420,60+Math.random()*80,'#ff5a4a',{stun:1+Math.random()*1.5})(a)),A('Reality Rift','🌀',11,420,T.dash(380,100,80,'#ff5a4a',{slow:2})),A('Phantasm','👥',60,300,T.summon(3,350,32,60,18,'#ff7a5a'))]);
+add('clockwerk','Clockwerk','Cw','#a0903a','tank','Танк на пружинах.',[800,46,60,1.2,155],[
+ A('Battery Assault','🔋',12,180,a=>{let next=0;a.zone(5,dt=>{next-=dt;if(a.h.dead)return false;if(next<=0){next=.7;for(const v of a.area(a.h,160)){stun(v,.2);burst(v.x,v.y,'#ffe27a',10);hurt(v,dm(a,30),a.h)}}});return true}),A('Rocket Flare','🚀',10,900,T.blast(1100,110,100,'#ffab3d',{},.9)),A('Hookshot','🪝',35,500,T.dash(520,120,150,'#c9c9c9',{stun:1.6}))]);
+add('darkseer','Dark Seer','DS','#5a4a9a','support','Стягує ворогів у купу.',[640,46,60,1.15,160],[
+ A('Vacuum','🕳️',16,420,vortex(430,190,60,'#9a8aff',.4)),A('Ion Shell','🔵',12,250,a=>{const u=ally(a,a.aim);a.zone(8,dt=>{if(u.dead)return false;if(Math.random()<.4)burst(u.x,u.y,'#6ab8ff',2,90,3,.3);for(const v of a.area(u,110))hurt(v,(30+a.L*4)*dt,a.h)});return true}),A('Wall of Replica','🪞',55,420,a=>{field(300,150,6,40,'#c88aff',{slow:.5})(a);T.summon(2,300,28,60,14,'#c88aff')(a);return true})]);
+add('deathprophet','Death Prophet','DP','#3f9a7a','mage','Рій духів навколо.',[560,44,200,1.1,155],[
+ A('Crypt Swarm','🦇',7,330,T.line(650,.55,60,100,'#6dffc0')),A('Silence','🤫',13,420,T.blast(430,150,40,'#6dffc0',{silence:3.5})),A('Exorcism','👻',55,300,a=>{let next=0;a.zone(10,dt=>{next-=dt;if(a.h.dead)return false;if(next>0)return;next=.3;const list=units.filter(v=>!v.dead&&v.team!==a.h.team&&v.team!==2&&!(v.ghost>0)&&dist(v,a.h)<330);const v=list[Math.random()*list.length|0];if(v)shots.push({x:a.h.x,y:a.h.y,target:v,dmg:dm(a,35),by:a.h,speed:500,r:7})});return true})]);
+add('enigma','Enigma','En','#40407a','support','Чорна діра.',[580,44,200,1.15,150],[
+ A('Malefice','🟣',12,420,a=>{const v=a.target(430);if(!v)return false;let n=0,next=0;a.zone(3,dt=>{next-=dt;if(next>0)return;next=1;if(v.dead||n++>=3)return false;stun(v,.5);burst(v.x,v.y,'#8a6aff',20);hurt(v,dm(a,45),a.h)});return true}),A('Demonic Summoning','👾',16,380,T.summon(3,160,16,150,16,'#8a6aff')),A('Black Hole','⚫',70,350,a=>{const c=a.at(380),h=a.h;h.busy=3.5;ring(c.x,c.y,200,'#6a3aff',3.5);a.zone(3.5,dt=>{if(h.dead||h.stun>0){h.busy=0;return false}burst(c.x+Math.random()*300-150,c.y+Math.random()*200-100,'#8a6aff',3,40,5);for(const v of a.area(c,200)){pull(v,c,1-dt);v.stun=Math.max(v.stun,.2);hurt(v,(70+a.L*7)*dt,h)}});return true})]);
+add('gyrocopter','Gyrocopter','Gy','#c2702a','carry','Літун із ракетами.',[560,50,220,.95,160],[
+ A('Rocket Barrage','🎇',9,230,a=>{let next=0;a.zone(3,dt=>{next-=dt;if(a.h.dead)return false;if(next>0)return;next=.15;const list=a.area(a.h,240),v=list[Math.random()*list.length|0];if(v){burst(v.x,v.y,'#ffab3d',8);hurt(v,dm(a,18),a.h)}});return true}),A('Homing Missile','🚀',13,500,T.bolt(520,100,'#ff8a3d',{stun:1.8})),A('Call Down','💣',45,600,T.blast(700,200,260,'#ff5a1f',{slow:3},1.6))]);
+add('magnus','Magnus','Mg','#3a8aa0','tank','Розвертає весь бій.',[800,54,60,1.2,155],[
+ A('Shockwave','〰️',9,420,T.line(800,.6,45,110,'#7df0ff')),A('Empower','🔺',14,250,a=>{const u=ally(a,a.aim);u.alacrity=10;burst(u.x,u.y,'#ff8a5a',35);return true}),A('Reverse Polarity','🧲',60,250,vortex(0,300,120,'#7df0ff',2.5))]);
+add('medusa','Medusa','Me','#4a9a6a','carry','Погляд, що кам\'яніє.',[640,46,230,1,150],[
+ A('Mystic Snake','🐍',10,420,a=>{const v=a.target(440);if(!v)return false;a.chain(v,4,u=>hurt(u,dm(a,80),a.h),'#7dffae');return true}),A('Split Shot','🔱',14,280,a=>{let next=0;a.zone(7,dt=>{next-=dt;if(a.h.dead)return false;if(next>0)return;next=.9;for(const v of foes(a.h,260).filter(mobile).slice(0,4))shots.push({x:a.h.x,y:a.h.y,target:v,dmg:a.h.dmg*.7,by:a.h,speed:700,r:5})});return true}),A('Stone Gaze','🗿',55,300,T.nova(330,50,'#b8c8b0',{stun:2.6}))]);
+add('nyx','Nyx Assassin','Ny','#7a4aa8','support','Жук-убивця із засідки.',[600,52,60,1.05,165],[
+ A('Impale','📌',11,420,T.line(900,.5,40,90,'#c88aff',1.6)),A('Spiked Carapace','🐞',12,180,a=>{a.h.guard=4;hit(a,a.h,170,dm(a,40),'#c88aff',v=>stun(v,1));return true}),A('Vendetta','🔪',45,420,T.buff({ghost:7,haste:7,dd:7},'#c88aff'))]);
+add('omniknight','Omniknight','Ok','#d8c870','support','Лицар-цілитель.',[760,48,60,1.2,150],[
+ A('Purification','✝️',9,350,a=>{const u=ally(a,a.aim);u.hp=Math.min(u.max,u.hp+dm(a,160));hit(a,u,170,dm(a,100),'#fff3b0');return true}),A('Heavenly Grace','😇',15,300,heal(40,'#fff3b0',{haste:6,guard:6,stun:0,slow:0,silence:0})),A('Guardian Angel','👼',60,300,T.team({grave:4,guard:6},'#fff3b0'))]);
+add('razor','Razor','Rz','#3a6ac2','carry','Краде силу блискавками.',[640,48,200,1,165],[
+ A('Plasma Field','⭕',9,260,T.nova(280,85,'#6ac8ff',{slow:1.5})),A('Static Link','🔗',16,300,a=>{const v=a.target(320,true)||a.target(320);if(!v)return false;a.h.dd=7;v.disarm=Math.max(v.disarm,2);a.zone(3,()=>{if(v.dead||a.h.dead)return false;fx.push({x:a.h.x,y:a.h.y,x2:v.x,y2:v.y,color:'#6ac8ff',t:.06,life:.06})});return true}),A('Eye of the Storm','🌀',50,320,a=>{let next=0;a.zone(10,dt=>{next-=dt;if(a.h.dead)return false;if(next>0)return;next=.8;const v=nearest(a.h,a.area(a.h,340));if(v){fx.push({x:v.x,y:v.y-380,x2:v.x,y2:v.y,color:'#9ad8ff',t:.25,life:.25});hurt(v,dm(a,70),a.h)}});return true})]);
+add('sandking','Sand King','SK','#c8a050','tank','Піщані бурі та жало.',[780,50,60,1.15,155],[
+ A('Burrowstrike','🦂',11,420,T.dash(380,110,90,'#e8c878',{stun:1.5})),A('Sand Storm','🌪️',16,200,a=>{a.h.ghost=4;a.zone(4,dt=>{if(a.h.dead)return false;burst(a.h.x+Math.random()*200-100,a.h.y+Math.random()*120-60,'#e8c878',3,80,5);for(const v of a.area(a.h,150))hurt(v,(40+a.L*5)*dt,a.h)});return true}),A('Epicenter','🌋',60,300,a=>{let n=0,next=1.2;ring(a.h.x,a.h.y,90,'#e8c878',1.2);a.zone(4,dt=>{next-=dt;if(a.h.dead||n>=6)return false;if(next<=0){next=.4;n++;shake=.3;hit(a,a.h,170+n*30,dm(a,75),'#e8c878',v=>slow(v,1.5))}});return true})]);
+add('silencer','Silencer','Si','#7a3a9a','support','Змушує всіх мовчати.',[540,44,210,1.1,155],[
+ A('Arcane Curse','🌀',10,420,T.blast(440,150,40,'#d88aff',{slow:4,dot:25})),A('Last Word','🤐',13,420,T.bolt(440,80,'#d88aff',{silence:3,disarm:1.5})),A('Global Silence','🔇',70,1200,a=>{const list=heroes().filter(v=>v.team!==a.h.team&&!v.dead);if(!list.length)return false;for(const v of list){v.silence=Math.max(v.silence,5);ring(v.x,v.y,60,'#d88aff',.8);burst(v.x,v.y,'#d88aff',30)}return true})]);
+add('templar','Templar Assassin','TA','#c25a9a','carry','Захист і псі-клинки.',[580,52,170,.95,165],[
+ A('Refraction','🔮',14,300,T.buff({guard:6,alacrity:6},'#ff9ad8')),A('Meld','👤',9,250,T.buff({ghost:3,dd:3},'#ff9ad8')),A('Psionic Trap','🔺',20,600,T.blast(700,150,200,'#ff9ad8',{slow:5},1.5))]);
+add('troll','Troll Warlord','TW','#5a8a3a','carry','Шалені сокири.',[680,50,90,1,165],[
+ A('Whirling Axes','🪓',9,420,T.line(750,.6,60,90,'#c8e07a')),A("Berserker's Rage",'😠',16,200,T.buff({alacrity:7,haste:7},'#ff8a3d')),A('Battle Trance','🥁',50,250,T.buff({unleash:7,grave:4},'#ff4a3a'))]);
+add('tusk','Tusk','Tu','#7ab8d8','tank','Боксер із півночі.',[780,52,60,1.15,160],[
+ A('Ice Shards','🧊',10,420,T.line(700,.6,40,100,'#d8f6ff',.6)),A('Snowball','⛄',13,430,T.dash(400,110,80,'#ffffff',{stun:1.2})),A('Walrus Punch','🥊',30,140,a=>{const v=a.target(150);if(!v)return false;stun(v,1.8);shake=.45;burst(v.x,v.y,'#fff',50,350);hurt(v,a.h.dmg*3.5+a.L*15,a.h);return true})]);
+
+function customCast(h,key,aim){
+ if(over||h.dead||h.stun>0||h.busy>0||h.silence>0||h.taunt>0||h.cool[key]>0||(key==='r'&&h.lvl<ULT))return false;
+ const dx=aim.x-h.x,dy=aim.y-h.y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d;
+ const a={h,L:h.lvl,aim,
+  at:range=>{const l=Math.min(d,range);return{x:h.x+nx*l,y:h.y+ny*l}},
+  target:(range,hero)=>(hero&&pick(h,aim,range,true))||pick(h,aim,range),
+  area:(c,r)=>area(h,c.x,c.y,r),
+  line:o=>shots.push(Object.assign({x:h.x,y:h.y,by:h,line:true,hit:new Set(),vx:nx*o.speed,vy:ny*o.speed},o)),
+  zone:(t,fn)=>zones.push({t,tick(dt){if(fn(dt)===false)this.t=0}}),
+  later:(t,fn)=>zones.push({t,tick(dt){if(this.t<=dt)fn()}}),
+  dot:(v,t,dps,color)=>a.zone(t,dt=>{if(v.dead)return false;hurt(v,dps*dt,h);if(Math.random()<.3)burst(v.x,v.y,color,2,60)}),
+  healZone:(who,r,t,share,follow)=>{const c={x:who.x,y:who.y};a.zone(t,dt=>{if(follow){if(who.dead)return false;c.x=who.x;c.y=who.y}
+    for(const u of heroes())if(!u.dead&&u.team===h.team&&dist(u,c)<=r+u.r)u.hp=Math.min(u.max,u.hp+u.max*share*dt);
+    if(Math.random()<.4)burst(c.x+Math.random()*r*2-r,c.y+Math.random()*r-r/2,'#7dff9b',1,30,4,.8)})},
+  chain:(first,n,fn,color)=>{const hit=[];let from=h,v=first;
+    while(v&&hit.length<n){fx.push({x:from.x,y:from.y,x2:v.x,y2:v.y,color,t:.3,life:.3});hit.push(v);fn(v);from=v;v=nearest(from,area(h,from.x,from.y,220).filter(u=>!hit.includes(u)))}}};
+ if(!HEROES[h.type].act[key](a))return false;
+ h.cool[key]=h.cool[key]<0?0:HEROES[h.type][key][1];if(h.type!=='slark'||key!=='r')h.ghost=0;return true;
+}
+
+// ---------- медальйони та скіни ----------
+// Новий скін = новий запис у SKINS; герой отримує його через поле skin.
+const SKINS={
+ classic:{name:'Класичний',rim:['#fff1b8','#8a5f17'],core:null,text:'#fff'},
+ frost:{name:'Крижаний',rim:['#f2fdff','#3b86b5'],core:'#8fdcff',text:'#fff',spark:'#d8f6ff'},
+ inferno:{name:'Вогняний',rim:['#ffd36b','#b3200d'],core:'#ff6a1f',text:'#fff3c4',spark:'#ff8a2a'},
+ shadow:{name:'Тіньовий',rim:['#8d7ba8','#140b22'],core:'#4a2370',text:'#e6c8ff',spark:'#a45cff'},
+ emerald:{name:'Смарагдовий',rim:['#caffd9','#0d6b3c'],core:'#1fc872',text:'#fff',spark:'#6dffae'},
+ neon:{name:'Неоновий',rim:['#00f6ff','#ff2bd6'],core:'#20114a',text:'#7dfbff',spark:'#ff6ae6'},
+ rainbow:{name:'Веселковий',rim:null,core:null,text:'#fff',spark:'#ffffff',anim:true}};
+const skinOf=k=>Object.hasOwn(SKINS,k)?k:'classic';
+let mySkin='classic';try{mySkin=skinOf(localStorage.getItem('minidota-skin'))}catch{}
+const ROLES={pudge:'tank',doom:'tank',sniper:'carry',shadowfiend:'carry',marci:'carry',lina:'mage',invoker:'mage',lion:'support'};
+for(const k in ROLES)HEROES[k].role=ROLES[k];
+// форма показує роль: танк - шестикутник, боєць - ромб, маг - зірка, підтримка - щит
+const SHAPES={
+ tank:[0,1,2,3,4,5].map(i=>[Math.cos(i*Math.PI/3),Math.sin(i*Math.PI/3)]),
+ carry:[[0,-1.2],[.75,-.5],[1.1,0],[.75,.5],[0,1.2],[-.75,.5],[-1.1,0],[-.75,-.5]],
+ mage:Array.from({length:16},(_,i)=>{const a=i*Math.PI/8,r=i%2?.92:1.18;return[Math.cos(a)*r,Math.sin(a)*r]}),
+ support:[[-.95,-.95],[.95,-.95],[1,.15],[0,1.2],[-1,.15]]};
+function medal(c,type,x,y,r,skin='classic'){
+ const d=HEROES[type],sk=SKINS[skin]||SKINS.classic;
+ const path=k=>{c.beginPath();SHAPES[d.role].forEach(([px,py],i)=>c[i?'lineTo':'moveTo'](x+px*r*k,y+py*r*k));c.closePath()};
+ const rim=c.createLinearGradient(x-r,y-r,x+r,y+r);const hue=performance.now()/12%360,colors=sk.rim||[0,90,180].map(o=>`hsl(${(hue+o)%360} 95% 65%)`);
+ colors.forEach((col,i)=>rim.addColorStop(i/(colors.length-1),col));
+ path(1.15);c.fillStyle=rim;c.fill();
+ const core=c.createRadialGradient(x-r*.35,y-r*.45,r*.1,x,y,r*1.15);core.addColorStop(0,sk.core||d.c);core.addColorStop(1,'#0b1110');
+ path(.92);c.fillStyle=core;c.fill();
+ path(.72);c.strokeStyle='#ffffff33';c.lineWidth=Math.max(1,r*.06);c.stroke();c.lineWidth=1;
+ c.fillStyle=sk.text;c.textAlign='center';c.textBaseline='middle';c.font=`${r*.75}px 'Russo One',system-ui`;c.fillText(d.ab,x,y+r*.05);c.textBaseline='alphabetic'}
+const medalCache={};
+function medalURL(type,skin=mySkin){const key=type+skin;if(!medalCache[key]){const c=document.createElement('canvas');c.width=c.height=128;medal(c.getContext('2d'),type,64,64,48,skin);medalCache[key]=c.toDataURL()}return medalCache[key]}
+
 const cv=$('c'),g=cv.getContext('2d');
 let units,shots,fx,zones,me,time,waveT,over=true,cam={x:0,y:0},mouse={x:0,y:0};
 
 let uid=0;
-function unit(o){const u=Object.assign({id:++uid,cd:0,speed:0,stun:0,slow:0,busy:0,aim:0,haste:0,dd:0,silence:0,disarm:0,burn:0,unleash:0,ghost:0,alacrity:0,rot:false,dead:false},o);u.max=u.hp;units.push(u);return u}
+function unit(o){const u=Object.assign({id:++uid,cd:0,speed:0,stun:0,slow:0,busy:0,aim:0,haste:0,dd:0,silence:0,disarm:0,burn:0,unleash:0,ghost:0,alacrity:0,fury:0,taunt:0,guard:0,grave:0,rot:false,dead:false},o);u.max=u.hp;units.push(u);return u}
 function hero(type,team){const d=HEROES[type],x=team?W-130:130;
- return unit({kind:'hero',type,team,x,y:MID,r:20,hp:d.hp,dmg:d.dmg,range:d.range,rate:d.rate,speed:d.speed,gold:0,xp:0,lvl:1,cool:{q:0,w:0,r:0},respawn:0,move:null,target:null,kills:0,deaths:0,earned:0,aegis:false,revive:null,orbs:[],spells:[],sc:{}})}
+ return unit({kind:'hero',type,skin:'classic',team,x,y:MID,r:20,hp:d.hp,dmg:d.dmg,range:d.range,rate:d.rate,speed:d.speed,gold:0,xp:0,lvl:1,cool:{q:0,w:0,r:0},respawn:0,move:null,target:null,kills:0,deaths:0,earned:0,aegis:false,revive:null,orbs:[],spells:[],sc:{}})}
 const heroes=()=>units.filter(u=>u.kind==='hero');
 const homeX=team=>team?W-130:130;
 // slots: [{type,team,ctl:'me'|'human'|'bot'}]; solo послаблює ворожих ботів
@@ -146,7 +414,7 @@ function start(slots,solo){
   unit({kind:'base',team:t,x:m(130),y:MID-150,r:52,hp:1800,dmg:0,range:0,rate:1});
   unit({kind:'tower',team:t,x:m(650),y:MID-70,r:30,hp:slots.length>2?1800:1400,dmg:75,range:260,rate:1})}
  level=LEVELS[$('diff').value];
- const made=slots.map(sl=>{const h=hero(sl.type,sl.team);h.ctl=sl.ctl;
+ const made=slots.map(sl=>{const h=hero(sl.type,sl.team);h.ctl=sl.ctl;h.skin=skinOf(sl.skin);
   h.sy=h.y=slots.length>2?MID+(slots.filter(x=>x.team===sl.team).indexOf(sl)?55:-45):MID;
   if(solo&&sl.ctl==='bot'&&sl.team===1){h.dmg=Math.round(h.dmg*level.dmg);h.hp=h.max=Math.round(h.max*level.hp)}
   return h});
@@ -155,7 +423,7 @@ function start(slots,solo){
 }
 function showGame(type){
  $('menu').hidden=true;$('hud').hidden=false;$('top').hidden=false;
- const d=HEROES[type];$('hName').textContent=d.name;$('hEmb').textContent=d.ab;$('hEmb').style.setProperty('--c',d.c);
+ const d=HEROES[type];$('hName').textContent=d.name;$('hEmb').style.backgroundImage=`url(${medalURL(type,me.skin)})`;
  const inv=type==='invoker';
  for(const k of['e','d','f'])$('k'+k).hidden=!inv;
  $('book').hidden=!inv;
@@ -173,8 +441,15 @@ function burst(x,y,color,n,speed=160,size=4,life=.6){
  for(let i=0;i<n&&parts.length<600;i++){const a=Math.random()*7,v=speed*(.3+Math.random()*.7);
   parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,color,size:size*(.5+Math.random()),t:life*(.5+Math.random()*.5),life})}}
 // повідомлення зберігається нейтрально, щоб кожен гравець бачив його зі свого боку
-const announce=(type,team,id)=>banner={type,team,id,t:2.2};
+const announce=(type,team,id,text)=>banner={type,team,id,text,t:2.2};
+const PHRASES=['ГГ! 🤝','Допоможіть! 🆘','Відступаємо! 🏃','Ізі 😎'];
+// кілька вбивств за 12 секунд або серія без смертей
+function streaks(by,victim){
+ by.streak=(by.streak||0)+1;by.multi=time-(by.lastKill??-99)<12?by.multi+1:1;by.lastKill=time;victim.streak=victim.multi=0;victim.lastKill=-99;
+ const text=by.multi>=4?'Rampage!':by.multi===3?'Потрійне вбивство!':by.multi===2?'Подвійне вбивство!':by.streak>=7?'Божественна серія!':by.streak===5?'Неможливо зупинити!':by.streak===3?'Серія вбивств!':'';
+ if(text)announce('streak',by.team,by.id,`${HEROES[by.type].name}: ${text}`)}
 function bannerText(b){const mine=b.team===me.team;
+ if(b.type==='streak')return[b.text,mine?'#f0c65a':'#f0654c'];
  if(b.type==='first')return['Перша кров!','#f0c65a'];
  if(b.type==='aegis')return b.id===me.id?['Ти отримав Aegis!','#f0c65a']:mine?['Союзник отримав Aegis!','#4fd6ad']:['Ворог отримав Aegis!','#f0654c'];
  if(b.type==='tower')return mine?['Твою вежу зруйновано!','#f0654c']:['Вежу ворога зруйновано!','#4fd6ad'];
@@ -188,7 +463,8 @@ const shielded=b=>b.kind==='base'&&units.some(v=>v.kind==='tower'&&v.team===b.te
 
 function hurt(v,n,by){
  if(v.dead||shielded(v))return;
- v.hp-=n;v.flash=.12;if(v.kind==='rosh')v.angry=4;
+ if(v.guard>0)n*=.6;
+ v.hp-=n;v.flash=.12;if(v.grave>0)v.hp=Math.max(1,v.hp);if(v.kind==='rosh')v.angry=4;
  if(n>=15)burst(v.x,v.y,v.kind==='tower'||v.kind==='base'?'#c9c4b0':'#ffd9a0',4,120,3,.35);
  if(n>=20&&(by.kind==='hero'||v.kind==='hero'))fx.push({x:v.x+Math.random()*20-10,y:v.y,text:String(Math.round(n)),color:v.kind==='hero'?'#ff6b5a':'#fff',t:.7});
  if(by.kind==='hero'&&v.kind==='hero')by.aggro=2;
@@ -198,12 +474,12 @@ function die(v,by){
  v.dead=true;v.hp=0;
  const big=v.kind!=='creep';burst(v.x,v.y,v.team?'#f0654c':'#4fd6ad',big?60:16,big?300:150,big?6:4,big?1.1:.6);
  if(v.kind==='tower'){shake=.6;announce('tower',v.team)}
- if(v.kind==='hero'){shake=.35;const first=heroes().every(h=>!h.kills)&&by.kind==='hero';announce(first?'first':'kill',v.team,v.id)}v.rot=false;v.stun=v.slow=v.busy=v.aim=v.haste=v.dd=v.silence=v.disarm=v.burn=v.unleash=v.ghost=v.alacrity=0;
+ if(v.kind==='hero'){shake=.35;const first=heroes().every(h=>!h.kills)&&by.kind==='hero';announce(first?'first':'kill',v.team,v.id)}v.rot=false;v.stun=v.slow=v.busy=v.aim=v.haste=v.dd=v.silence=v.disarm=v.burn=v.unleash=v.ghost=v.alacrity=v.fury=v.taunt=v.guard=v.grave=0;
  const reward={creep:[22,40],hero:[150,140],tower:[200,150],base:[0,0],rosh:[300,250]}[v.kind];
  if(by.kind==='hero'){by.gold+=reward[0];by.earned+=reward[0];if(v.kind==='hero')by.kills++;fx.push({x:v.x,y:v.y,text:'+'+reward[0],t:1})}
  for(const h of heroes())if(h.team!==v.team&&(v.kind!=='rosh'||h===by)&&!h.dead&&dist(h,v)<450){h.xp+=reward[1];
   while(h.lvl<10&&h.xp>=h.lvl*120){h.xp-=h.lvl*120;h.lvl++;h.max+=60;h.hp+=60;h.dmg+=6}}
- if(v.kind==='hero'){v.deaths++;v.respawn=5+v.lvl;if(v.aegis){v.aegis=false;v.respawn=3;v.revive={x:v.x,y:v.y}}}
+ if(v.kind==='hero'){if(by.kind==='hero')streaks(by,v);else v.streak=0;v.deaths++;v.respawn=5+v.lvl;if(v.aegis){v.aegis=false;v.respawn=3;v.revive={x:v.x,y:v.y}}}
  if(v.kind==='rosh'){roshT=120;shake=.6;if(by.kind==='hero'){by.aegis=true;announce('aegis',by.team,by.id)}}
  if(v.kind==='base')end(1-v.team);
 }
@@ -276,6 +552,7 @@ function spell(h,id,aim){
 }
 function cast(h,key,aim){
  if(h.type==='invoker')return invokerCast(h,key,aim);
+ if(HEROES[h.type].act)return customCast(h,key,aim);
  if(!['q','w','r'].includes(key))return false;
  if(over||h.dead||h.stun>0||h.busy>0||h.silence>0||h.cool[key]>0||(key==='r'&&h.lvl<ULT))return false;
  const dx=aim.x-h.x,dy=aim.y-h.y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d,p=h.lvl*12,id=h.type+key;
@@ -317,6 +594,7 @@ function buy(h,i){const cost=[100,100,80][i];if(over||h.gold<cost)return;h.gold-
 function heroAct(h,dt){
  if(h.target&&(!alive(h.target)||h.target.ghost>0))h.target=null;
  if(h.stun>0||h.busy>0)return;
+ if(h.taunt>0&&alive(h.by)){h.target=h.by;h.move=null}
  if(h.target){if(inRange(h,h.target))attack(h,h.target);else step(h,h.target,dt)}
  else if(h.move){if(step(h,h.move,dt))h.move=null}
  else if(!(h.ghost>0)){const v=nearest(h,foes(h,reach(h)));if(v&&!shielded(v))attack(h,v)}
@@ -342,6 +620,7 @@ function think(h){
   if(h.type==='lion'){if(g<430)cast(h,'q',enemy);if(g<380)cast(h,'w',enemy);if(g<440&&(enemy.hp<380+h.lvl*25||h.lvl>6))cast(h,'r',enemy)}
   if(h.type==='doom'){if(g<260)cast(h,'q',h);if(g<130)cast(h,'w',enemy);if(g<360)cast(h,'r',enemy)}
   if(h.type==='invoker')botInvoker(h,enemy,g);
+  const ai=HEROES[h.type].ai;if(ai)for(const k of['r','q','w'])if(g<ai[k])cast(h,k,enemy);
   if(h.type==='shadowfiend'){if(g>250&&g<420)cast(h,'q',enemy);if(g>70&&g<240)cast(h,'w',enemy);if(g<220)cast(h,'r',h)}
   if(h.type==='marci'){if(g<130)cast(h,'q',enemy);else if(g<340)cast(h,'w',enemy);if(g<200)cast(h,'r',h)}
   if(h.type==='pudge'){if(g<130)cast(h,'r',enemy);else if(g<450)cast(h,'q',enemy);if(g<110&&!h.rot)cast(h,'w',h)}
@@ -387,7 +666,7 @@ function update(dt){
  for(const u of units){
   u.cd-=dt;
   if(u.spirit){u.life-=dt;if(u.life<=0){u.dead=true;burst(u.x,u.y,'#ffab3d',20);continue}}
-  for(const k of['stun','slow','busy','aim','haste','dd','silence','disarm','burn','unleash','ghost','alacrity'])u[k]=Math.max(0,u[k]-dt);
+  for(const k of['stun','slow','busy','aim','haste','dd','silence','disarm','burn','unleash','ghost','alacrity','fury','taunt','guard','sayT','grave'])u[k]=Math.max(0,u[k]-dt);
   if(u.kind==='hero'){
    for(const k of['q','w','r'])u.cool[k]=Math.max(0,u.cool[k]-dt);u.aggro=(u.aggro||0)-dt;
    if(u.dead){u.respawn-=dt;if(u.respawn<=0)Object.assign(u,{dead:false,hp:u.max,x:homeX(u.team),y:u.sy,move:null,target:null,retreat:false},u.revive,{revive:null});continue}
@@ -396,6 +675,7 @@ function update(dt){
    for(const k in u.sc)u.sc[k]=Math.max(0,u.sc[k]-dt);
    if(u.rot){for(const v of area(u,u.x,u.y,120)){v.slow=Math.max(v.slow,.2);hurt(v,(40+u.lvl*5)*dt,u)}u.hp=Math.max(1,u.hp-20*dt)}
    if(u.burn>0){for(const v of area(u,u.x,u.y,130))hurt(v,(30+u.lvl*4)*dt,u);if(Math.random()<.7)burst(u.x+Math.random()*200-100,u.y+Math.random()*120-60,'#ff7a1a',2,40,5,.6)}
+   if(u.fury>0){for(const v of area(u,u.x,u.y,120))hurt(v,(70+u.lvl*7)*dt,u);burst(u.x+Math.cos(time*20)*60,u.y+Math.sin(time*20)*40,'#ffb45a',2,60,5,.3)}
    heroAct(u,dt);
   }
   if(u.dead||over||u.stun>0)continue;
@@ -493,10 +773,12 @@ function drawUnit(u){
   if(hero){
    const c=HEROES[u.type].c,a=g.createRadialGradient(x,y,8,x,y,52);a.addColorStop(0,c+'99');a.addColorStop(1,c+'00');g.fillStyle=a;circle(x,y,52);
    g.strokeStyle=u===me?'#f0c65a':col;g.lineWidth=3;g.setLineDash([14,8]);g.lineDashOffset=-time*28;g.beginPath();g.ellipse(u.x,u.y+u.r*.7,u.r*1.5,u.r*.75,0,0,7);g.stroke();g.setLineDash([]);
-   poly([[x+Math.cos(f)*(u.r+14),y+Math.sin(f)*(u.r+14)],[x+Math.cos(f+.4)*u.r,y+Math.sin(f+.4)*u.r],[x+Math.cos(f-.4)*u.r,y+Math.sin(f-.4)*u.r]],'#f4ecd0');
-   orb(x,y,u.r+2,'#f6e2a0','#6b4a15');orb(x,y,u.r-2,c,'#0d1412');
-   g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(x,y,u.r-4,0,7);g.stroke();g.lineWidth=1;
-   g.fillStyle='#fff';g.font="17px 'Russo One',system-ui";g.fillText(HEROES[u.type].ab,x,y+7);
+   poly([[x+Math.cos(f)*(u.r+17),y+Math.sin(f)*(u.r+17)],[x+Math.cos(f+.35)*(u.r+7),y+Math.sin(f+.35)*(u.r+7)],[x+Math.cos(f-.35)*(u.r+7),y+Math.sin(f-.35)*(u.r+7)]],'#f4ecd0');
+   g.strokeStyle=col;g.lineWidth=4;g.beginPath();g.arc(x,y,u.r+6,0,7);g.stroke();g.lineWidth=1;
+   medal(g,u.type,x,y,u.r,u.skin);
+   const sk=SKINS[u.skin];if(sk?.spark)for(let i=0;i<6;i++){const p=(time*.8+i/6)%1,an=i*1.05+time*1.5;g.globalAlpha=(u.ghost>0?.4:1)*(1-p);g.fillStyle=sk.anim?`hsl(${(time*120+i*60)%360} 95% 65%)`:sk.spark;circle(x+Math.cos(an)*(u.r+9),y+14-p*46,4*(1-p)+1)}
+   g.globalAlpha=u.ghost>0?.4:1;
+   if(u.fury>0){g.strokeStyle='#ffb45a';g.lineWidth=4;for(let i=0;i<3;i++){const an=time*14+i*2.1;g.beginPath();g.arc(x,y,u.r+22,an,an+1.1);g.stroke()}g.lineWidth=1}
    g.font="600 13px 'Exo 2',system-ui";g.lineWidth=3;g.strokeStyle='#000c';const label=`${u===me?'Ти: ':''}${HEROES[u.type].name} · ${u.lvl}`;g.strokeText(label,u.x,u.y-u.r-19);g.fillStyle=u===me?'#f0c65a':u.team?'#ffd5cd':'#cffff0';g.fillText(label,u.x,u.y-u.r-19);if(u.aegis)g.fillText('🛡️ Aegis',u.x,u.y-u.r-35);g.lineWidth=1;
   }else{
    orb(x,y+2,u.r,col,dark);orb(x,y-u.r*.55,u.r*.6,light,dark);
@@ -505,9 +787,11 @@ function drawUnit(u){
    if(u.range>80)orb(hx+Math.cos(f)*16,hy+Math.sin(f)*16,4,'#fff',col);
   }
   const state=u.silence>0?(u.disarm>0?'🐸 перетворено':'🔇 без здібностей'):'';if(state){g.font='600 12px system-ui';g.fillStyle='#fff';g.fillText(state,u.x,u.y+u.r+22)}
+  if(u.grave>0){g.fillStyle='#ff9ae0';g.font='600 12px system-ui';g.fillText('🪦 не може померти',u.x,u.y+u.r+36)}
+  if(u.guard>0){g.strokeStyle='#bfe6ff88';g.lineWidth=2;g.beginPath();g.arc(x,y,u.r+14,0,7);g.stroke();g.lineWidth=1}
   if(u.unleash>0){g.strokeStyle='#7df0df';g.lineWidth=3;g.beginPath();g.arc(x,y,u.r+8+Math.sin(time*20)*2,0,7);g.stroke();g.lineWidth=1}
   if(hero&&u.orbs)u.orbs.forEach((o,i)=>{const a=time*2.5+i*2.1;orb(x+Math.cos(a)*34,y+Math.sin(a)*18-6,7,'#fff',ORBS[o])});
-  if(u.spirit)orb(x,y-4,u.r,'#fff2b0','#e2551c');
+  if(u.spirit)orb(x,y-4,u.r,u.ward?'#f3d0ff':'#fff2b0',u.ward?'#6a2a9a':'#e2551c');
   if(u.flash>0){g.globalAlpha=u.flash*5;g.fillStyle='#fff';circle(x,y,u.r);g.globalAlpha=1}
   if(u.aim>0){g.strokeStyle='#ffffff55';g.beginPath();g.arc(u.x,u.y,reach(u),0,7);g.stroke()}
   if(u.stun>0){g.fillStyle='#ffd54a';g.font='16px system-ui';for(let i=0;i<3;i++){const a=time*5+i*2.1;g.fillText('★',u.x+Math.cos(a)*18,u.y-u.r+Math.sin(a)*6)}}
@@ -539,6 +823,8 @@ function draw(){
  // світлячки
  for(let i=0;i<40;i++){const x=(i*397+Math.sin(time*.6+i)*40)%W,y=MID-300+(i*173)%600+Math.cos(time*.8+i)*30;g.globalAlpha=.25+.25*Math.sin(time*2+i);g.fillStyle='#e8ff8a';circle(x,y,2.5)}
  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ for(const u of units)if(u.sayT>0&&!u.dead&&!(u.ghost>0&&u.team!==me.team)){const text=PHRASES[u.sayI];g.font="600 14px 'Exo 2',system-ui";const w=g.measureText(text).width+20,y=u.y-u.r-68;
+  g.fillStyle='#f4ecd0';g.beginPath();g.roundRect(u.x-w/2,y,w,26,10);g.fill();poly([[u.x-6,y+25],[u.x+6,y+25],[u.x,y+34]],'#f4ecd0');g.fillStyle='#141d1b';g.fillText(text,u.x,y+18)}
  for(const f of fx){
   if(f.text){g.font="17px 'Russo One',system-ui";const y=f.y-34-(1-f.t)*28;g.lineWidth=3;g.strokeStyle='#000b';g.strokeText(f.text,f.x,y);g.fillStyle=f.color||'#f0c65a';g.fillText(f.text,f.x,y);g.lineWidth=1}
   else{g.strokeStyle=g.shadowColor=f.color;g.shadowBlur=18;g.lineWidth=5;g.globalAlpha=Math.min(1,f.t/f.life+.2);g.beginPath();
@@ -566,7 +852,7 @@ function tone(freq,end,dur,type='square',vol=.06,delay=0){
  a.gain.setValueAtTime(vol,t);a.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+dur)}
 // порівнює стан із попереднім кадром, тому однаково працює в обох гравців
 function listen(){
- const now={id:me.id,swing:me.swing||0,hp:me.hp,gold:me.gold,lvl:me.lvl,dead:me.dead,q:me.cool.q,w:me.cool.w,r:me.cool.r,banner:banner?banner.type+banner.team:'',buff:(me.haste||0)+(me.dd||0)},p=heard;heard=now;
+ const now={id:me.id,text:banner?.text||'',swing:me.swing||0,hp:me.hp,gold:me.gold,lvl:me.lvl,dead:me.dead,q:me.cool.q,w:me.cool.w,r:me.cool.r,banner:banner?banner.type+banner.team:'',buff:(me.haste||0)+(me.dd||0)},p=heard;heard=now;
  if(!p||p.id!==now.id)return;
  if(now.swing>p.swing+.05)tone(220,90,.08,'triangle',.08);
  if(now.q>p.q+.5)tone(520,180,.25,'sawtooth');
@@ -576,12 +862,12 @@ function listen(){
  if(now.lvl>p.lvl)[440,550,660,880].forEach((f,i)=>tone(f,f,.14,'triangle',.1,i*.09));
  if(now.buff>p.buff+1)tone(400,1400,.4,'sine',.1);
  if(now.dead&&!p.dead)tone(300,50,1,'sawtooth',.1);
- if(now.banner&&now.banner!==p.banner)[196,294,392].forEach((f,i)=>tone(f,f,.3,'sawtooth',.07,i*.13));
+ if(now.banner&&(now.banner!==p.banner||now.text!==p.text))[196,294,392].forEach((f,i)=>tone(f,f,.3,'sawtooth',.07,i*.13));
 }
 function toggleSound(){muted=!muted;$('mute').textContent=muted?'🔇':'🔊'}
 $('mute').onclick=toggleSound;
 const unlock=()=>{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()};
-addEventListener('pointerdown',unlock);addEventListener('keydown',e=>{unlock();if(e.code==='KeyM')toggleSound()});
+addEventListener('pointerdown',unlock);addEventListener('keydown',e=>{unlock();if(e.code==='KeyM'&&e.target.tagName!=='INPUT')toggleSound()});
 function invokerHud(){
  const set=(k,left,max,ready)=>{const el=$('k'+k),cd=el.querySelector('.cd');el.classList.toggle('ready',ready);el.classList.remove('off');
   cd.style.setProperty('--p',left>0?100*left/max+'%':'0%');cd.textContent=left>0?Math.ceil(left):''};
@@ -617,20 +903,33 @@ function apply(h,c){
  const p={x:+c.x,y:+c.y},ok=Number.isFinite(p.x)&&Number.isFinite(p.y);
  if(c.c==='order'&&ok)order(h,p);
  if(c.c==='cast'&&ok&&['q','w','e','r','d','f'].includes(c.k))cast(h,c.k,p);
- if(c.c==='buy'&&[0,1,2].includes(c.i))buy(h,c.i)}
+ if(c.c==='buy'&&[0,1,2].includes(c.i))buy(h,c.i);
+ if(c.c==='say'&&PHRASES[c.i]&&!(h.sayT>0)){h.sayI=c.i;h.sayT=3}}
 function act(c){if(over)return;if(net?.role==='guest')send(c);else apply(me,c)}
 cv.addEventListener('mousedown',e=>{if(over)return;track(e);act({c:'order',...world()})});
 addEventListener('keydown',e=>{if(over||e.repeat)return;
  const k={KeyQ:'q',KeyW:'w',KeyE:'e',KeyR:'r',KeyD:'d',KeyF:'f'}[e.code];if(e.code==='KeyH')$('book').classList.toggle('closed');if(k)act({c:'cast',k,...world()});
- const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)act({c:'buy',i})});
+ const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)act({c:'buy',i});
+ const say=['Digit4','Digit5','Digit6','Digit7'].indexOf(e.code);if(say>=0)act({c:'say',i:say})});
 [0,1,2].forEach(i=>$('b'+(i+1)).onclick=()=>act({c:'buy',i}));
 let chosen='pudge';
+function showInfo(k){const d=HEROES[k];
+ const list=k==='invoker'?'<span>Q, W, E: сфери</span><span>R: Invoke</span><span>D, F: заклинання</span>':['q','w','r'].map((a,i)=>`<span>${d.icons[i]} <b>${a.toUpperCase()}</b> ${d[a][0]}</span>`).join('');
+ $('info').innerHTML=`<b>${d.name}</b> ${d.desc}<div>${list}</div>`}
 for(const[k,d]of Object.entries(HEROES)){const b=document.createElement('button');b.className='hero';b.style.setProperty('--c',d.c);
- const stats=['Міцність','Здібності','Дальність'].map((n,i)=>`<span class="stat">${n}<i style="--v:${d.bars[i]}%"></i></span>`).join('');
- b.innerHTML=`<span class="emb">${d.ab}</span><h2>${d.name}</h2><p>${d.desc}</p><span>${stats}</span><ul>${k==='invoker'?'<li>🔵 <b>Q</b> Quas · 🟣 <b>W</b> Wex</li><li>🟠 <b>E</b> Exort · 🌀 <b>R</b> Invoke</li><li><b>D, F</b> заклинання</li>':['q','w','r'].map((a,i)=>`<li>${d.icons[i]} <b>${a.toUpperCase()}</b> ${d[a][0]}</li>`).join('')}</ul>`;
+ b.innerHTML=`<img alt="" src="${medalURL(k)}"><span>${d.name}</span>`;
  b.dataset.hero=k;b.setAttribute('aria-pressed',k==='pudge');
- b.onclick=()=>{chosen=k;for(const x of $('heroes').children)x.setAttribute('aria-pressed',x===b)};$('heroes').append(b)}
-const KEYS=['id','kind','type','team','x','y','r','hp','max','range','face','walk','swing','flash','stun','aim','rot','dead','lvl','xp','gold','kills','cool','move','respawn','haste','dd','deaths','earned','aegis','silence','disarm','unleash','busy','ghost','alacrity','orbs','spells','sc','spirit'];
+ b.onclick=()=>{chosen=k;showInfo(k);for(const x of $('heroes').children)x.setAttribute('aria-pressed',x===b)};$('heroes').append(b)}
+showInfo(chosen);
+function setSkin(k){mySkin=k;try{localStorage.setItem('minidota-skin',k)}catch{}
+ for(const b of $('heroes').children)b.querySelector('img').src=medalURL(b.dataset.hero);
+ for(const b of $('skins').children)b.setAttribute('aria-pressed',b.dataset.skin===k)}
+for(const[k,sk]of Object.entries(SKINS)){const b=document.createElement('button');b.className='skin';b.dataset.skin=k;
+ b.innerHTML=`<i style="background:${sk.anim?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':`linear-gradient(135deg,${sk.rim[0]},${sk.core||sk.rim[1]},${sk.rim[1]})`}"></i>${sk.name}`;
+ b.onclick=()=>setSkin(k);$('skins').append(b)}
+setSkin(mySkin);
+$('find').oninput=()=>{const q=$('find').value.trim().toLowerCase();for(const b of $('heroes').children)b.hidden=!HEROES[b.dataset.hero].name.toLowerCase().includes(q)};
+const KEYS=['id','kind','type','team','x','y','r','hp','max','range','face','walk','swing','flash','stun','aim','rot','dead','lvl','xp','gold','kills','cool','move','respawn','haste','dd','deaths','earned','aegis','silence','disarm','unleash','busy','ghost','alacrity','orbs','spells','sc','spirit','skin','fury','ward','sayT','sayI','grave','guard'];
 function snapshot(){
  const s={time,shake,banner,rune,fx,ev:events,
   units:units.map(u=>{const o={};for(const k of KEYS)if(u[k]!==undefined)o[k]=u[k];return o}),
@@ -668,7 +967,7 @@ function fill(slots,size){
  return slots}
 function quit(){const n=net;net=null;n?.peer.destroy();$('begin').hidden=true}
 $('size').onchange=()=>$('allyBox').hidden=$('size').value!=='2'||!!window.ARTIFACT;
-$('solo').onclick=()=>{quit();busy(false);if(!window.ARTIFACT)status('');start(fill([{type:chosen,team:0,ctl:'me'}],+$('size').value),true)};
+$('solo').onclick=()=>{quit();busy(false);if(!window.ARTIFACT)status('');start(fill([{type:chosen,skin:mySkin,team:0,ctl:'me'}],+$('size').value),true)};
 
 function lobby(n){
  const size=+$('size').value,count=n.conns.filter(c=>c.hero).length;
@@ -683,7 +982,7 @@ $('host').onclick=()=>{
  n.peer.on('connection',conn=>{
   conn.on('open',()=>{if(!over||n.conns.length>=+$('size').value*2-1){conn.close();return}n.conns.push(conn)});
   conn.on('data',m=>{if(net!==n||!m)return;
-   if(m.t==='join'&&over&&HEROES[m.hero]&&n.conns.includes(conn)){conn.hero=m.hero;lobby(n)}
+   if(m.t==='join'&&over&&HEROES[m.hero]&&n.conns.includes(conn)){conn.hero=m.hero;conn.skin=skinOf(m.skin);lobby(n)}
    else if(!over&&conn.unit)apply(conn.unit,m)});
   conn.on('close',()=>{if(net!==n)return;n.conns=n.conns.filter(c=>c!==conn);
    if(over)lobby(n);else if(conn.unit)conn.unit.ctl='bot'})});
@@ -692,7 +991,7 @@ $('size').addEventListener('change',()=>{if(net?.role==='host'&&over){quit();bus
 $('begin').onclick=()=>{
  const n=net;if(!n)return;const size=+$('size').value,guests=n.conns.filter(c=>c.hero);if(!guests.length)return;
  const order=size===1?[1]:$('ally').checked?[0,1,1]:[1,0,1];
- const slots=[{type:chosen,team:0,ctl:'me'},...guests.map((c,i)=>({type:c.hero,team:order[i],ctl:'human'}))];
+ const slots=[{type:chosen,skin:mySkin,team:0,ctl:'me'},...guests.map((c,i)=>({type:c.hero,skin:c.skin,team:order[i],ctl:'human'}))];
  events=[];status('');$('begin').hidden=true;
  const made=start(fill(slots,size),false);
  guests.forEach((c,i)=>{c.unit=made[i+1]});
@@ -705,7 +1004,7 @@ $('join').onclick=()=>{
  n.peer.on('error',fail(n));
  n.peer.on('open',()=>{
   n.conn=n.peer.connect(PREFIX+code,{reliable:true});
-  n.conn.on('open',()=>{send({t:'join',hero:mine});status('Ти в кімнаті. Чекаємо, поки хост почне гру…')});
+  n.conn.on('open',()=>{send({t:'join',hero:mine,skin:mySkin});status('Ти в кімнаті. Чекаємо, поки хост почне гру…')});
   n.conn.on('data',m=>{if(net!==n)return;
    if(m.t==='start'){units=[];parts=[];n.you=m.you;receive(m.s);over=false;status('');showGame(me.type)}
    else if(m.t==='state'&&!over){receive(m.s);if(m.winner!==undefined)end(m.winner)}});
