@@ -44,12 +44,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @keyframes rise{to{background-position:0 -320px}}
 .hero .emb{border-radius:50%;box-shadow:0 0 24px var(--c);align-self:center}
 .hero h2,.hero p{text-align:center}
-.box{position:relative;margin:auto;width:100%;max-width:820px;display:flex;flex-direction:column;gap:16px;text-align:center}
+.box{position:relative;margin:auto;width:100%;max-width:960px;display:flex;flex-direction:column;gap:16px;text-align:center}
 h1{font-size:clamp(34px,7vw,60px);color:var(--gold);text-shadow:0 4px 0 #6b3f12,0 8px 24px #000;letter-spacing:.04em;text-transform:uppercase}
-.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;text-align:left}
-.hero{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 28%,var(--panel)),var(--panel) 60%);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:transform .15s,border-color .15s}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;text-align:left}
+.hero{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 28%,var(--panel)),var(--panel) 60%);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s}
 .hero:hover,.hero:focus-visible{transform:translateY(-4px);border-color:var(--gold)}
-.hero h2{font-size:24px}
+.hero h2{font-size:18px}
 .hero .emb{width:64px;height:64px}
 .stat{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
 .stat i{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--v),#0008 0)}
@@ -65,6 +65,13 @@ h1{font-size:clamp(34px,7vw,60px);color:var(--gold);text-shadow:0 4px 0 #6b3f12,
 @media (prefers-reduced-motion:reduce){.hero{transition:none}.overlay::before{animation:none}}
 .diff select{font:inherit;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin-left:8px}
 #mute{background:none;border:0;color:var(--fg);font-size:18px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;align-items:center}
+.opts select{font:inherit;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin-left:8px}
+.book{position:absolute;right:max(8px,env(safe-area-inset-right,0px));top:60px;background:#141d1be6;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;pointer-events:none}
+.book.closed div{display:none}
+.book i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:2px}
+.skill small{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:9px;line-height:1.1;color:var(--mute)}
+@media (max-width:700px){.book{display:none}}
 </style>
 </head>
 <body>
@@ -78,7 +85,7 @@ h1{font-size:clamp(34px,7vw,60px);color:var(--gold);text-shadow:0 4px 0 #6b3f12,
     <div class="bar"><i id="xpFill" style="background:#6a55c9"></i><span id="xpText"></span></div>
   </div></div>
   <div class="skills">
-    <div class="skill" id="kq"></div><div class="skill" id="kw"></div><div class="skill" id="kr"></div>
+    <div class="skill" id="kq"></div><div class="skill" id="kw"></div><div class="skill" id="ke" hidden></div><div class="skill" id="kr"></div><div class="skill" id="kd" hidden></div><div class="skill" id="kf" hidden></div>
   </div>
   <div class="shop">
     <button class="item" id="b1"><em>🗡️</em>+10 шкоди<small>1 · 100</small></button>
@@ -87,20 +94,26 @@ h1{font-size:clamp(34px,7vw,60px);color:var(--gold);text-shadow:0 4px 0 #6b3f12,
   </div>
   <div class="money" id="gold"></div>
 </div>
+<div class="book" id="book" hidden></div>
 <div class="overlay" id="menu"><div class="box">
   <h1 id="title">Міні Дота</h1>
   <p id="sub">Зруйнуй базу ворога. Спочатку треба знести його вежу.</p>
   <p><b>1.</b> Обери героя</p>
   <div class="heroes" id="heroes"></div>
   <p><b>2.</b> Обери режим</p>
+  <div class="opts">
+    <label>Формат <select id="size"><option value="1">1 на 1</option><option value="2">2 на 2</option></select></label>
+    <label class="diff">Складність ботів <select id="diff"><option value="easy">Легкий</option><option value="normal" selected>Нормальний</option><option value="hard">Важкий</option></select></label>
+    <label id="allyBox" hidden><input type="checkbox" id="ally" checked> Перший друг у моїй команді</label>
+  </div>
   <div class="modes">
-    <button class="go" id="solo">Проти бота</button>
+    <button class="go" id="solo">Грати з ботами</button>
     <button class="go" id="host">Створити кімнату</button>
+    <button class="go" id="begin" hidden>Почати гру</button>
     <span class="join"><input id="code" maxlength="5" placeholder="КОД" aria-label="Код кімнати" autocomplete="off"><button class="go" id="join">Приєднатися</button></span>
   </div>
   <p id="net" role="status"></p>
-  <label class="diff">Складність бота <select id="diff"><option value="easy">Легкий</option><option value="normal" selected>Нормальний</option><option value="hard">Важкий</option></select></label>
-  <p class="keys"><b>Права кнопка миші</b>: іти або атакувати. <b>Q, W</b>: здібності, <b>R</b>: ульта з 4 рівня. Націлюй курсором. Rot вмикається й вимикається. <b>1, 2, 3</b>: покупки. Біля своєї бази відновлюється здоров'я. Руни на річці дають бонус. Рошан біля річки дає Aegis (друге життя): атакуй його правою кнопкою. <b>M</b>: вимкнути звук.</p>
+  <p class="keys"><b>Права кнопка миші</b>: іти або атакувати. <b>Q, W</b>: здібності, <b>R</b>: ульта з 4 рівня. Націлюй курсором. Rot вмикається й вимикається. Invoker: три сфери (<b>Q, W, E</b>), <b>R</b> створює заклинання, <b>D, F</b> застосовують, <b>H</b> ховає рецепти. <b>1, 2, 3</b>: покупки. Біля своєї бази відновлюється здоров'я. Руни на річці дають бонус. Рошан біля річки дає Aegis (друге життя): атакуй його правою кнопкою. <b>M</b>: вимкнути звук.</p>
   <p>Золото дають за останній удар по ворогу. Досвід отримуєш, коли ворог гине поруч.</p>
 </div></div>
 <script>
@@ -109,48 +122,67 @@ const LEVELS={easy:{dmg:.6,hp:.7,think:.9,cast:.15},normal:{dmg:.8,hp:.85,think:
 let roshT=0,level=LEVELS.normal,rune=null,runeT=30;
 const ULT=4; // рівень, з якого доступна ульта
 const HEROES={
- pudge:{name:'Pudge',c:'#7a9e3b',icons:['🪝','☠️','🍖'],bars:[95,35,40],hp:900,dmg:48,range:60,rate:1.1,speed:150,desc:'Танк. Притягує ворогів гаком.',q:['Meat Hook',9],w:['Rot',1],r:['Dismember',40]},
- sniper:{name:'Sniper',c:'#3b82b8',icons:['💥','🔭','🎯'],bars:[45,70,95],hp:540,dmg:46,range:260,rate:.9,speed:155,desc:'Стрілець. Дістає дуже здалеку.',q:['Shrapnel',10],w:['Take Aim',14],r:['Assassinate',30]},
- lina:{name:'Lina',c:'#d2502c',icons:['🔥','☀️','⚡'],bars:[40,90,75],hp:520,dmg:40,range:210,rate:1.1,speed:160,desc:'Маг. Багато шкоди здібностями.',q:['Dragon Slave',7],w:['Light Strike Array',11],r:['Laguna Blade',40]}};
+ pudge:{name:'Pudge',ab:'Pu',c:'#7a9e3b',icons:['🪝','☠️','🍖'],bars:[95,35,40],hp:900,dmg:48,range:60,rate:1.1,speed:150,desc:'Танк. Притягує ворогів гаком.',q:['Meat Hook',9],w:['Rot',1],r:['Dismember',40]},
+ sniper:{name:'Sniper',ab:'Sn',c:'#3b82b8',icons:['💥','🔭','🎯'],bars:[45,70,95],hp:540,dmg:46,range:260,rate:.9,speed:155,desc:'Стрілець. Дістає дуже здалеку.',q:['Shrapnel',10],w:['Take Aim',14],r:['Assassinate',30]},
+ lina:{name:'Lina',ab:'Li',c:'#d2502c',icons:['🔥','☀️','⚡'],bars:[40,90,75],hp:520,dmg:40,range:210,rate:1.1,speed:160,desc:'Маг. Багато шкоди здібностями.',q:['Dragon Slave',7],w:['Light Strike Array',11],r:['Laguna Blade',40]},
+ lion:{name:'Lion',ab:'Ln',c:'#c9892b',icons:['🪨','🐸','👆'],bars:[40,90,65],hp:520,dmg:40,range:200,rate:1.1,speed:155,desc:'Контроль. Оглушує та перетворює.',q:['Earth Spike',9],w:['Hex',14],r:['Finger of Death',40]},
+ doom:{name:'Doom',ab:'Do',c:'#a3262a',icons:['🌋','🗡️','👿'],bars:[90,65,30],hp:880,dmg:52,range:60,rate:1.2,speed:150,desc:'Танк. Забороняє ворогу здібності.',q:['Scorched Earth',14],w:['Infernal Blade',8],r:['Doom',50]},
+ invoker:{name:'Invoker',ab:'In',c:'#7b5cd6',icons:['🔵','🟣','🌀'],bars:[35,95,70],hp:500,dmg:38,range:210,rate:1.1,speed:155,desc:'Маг. Три сфери та 10 заклинань.',q:['Quas',0],w:['Wex',0],r:['Invoke',2]},
+ shadowfiend:{name:'Shadow Fiend',ab:'SF',c:'#5b2233',icons:['🌑','🌘','💀'],bars:[40,85,70],hp:540,dmg:56,range:200,rate:1,speed:155,desc:'Сильна атака та удари тінню.',q:['Shadowraze (далекий)',6],w:['Shadowraze (ближній)',6],r:['Requiem of Souls',45]},
+ marci:{name:'Marci',ab:'Ma',c:'#2f9d8f',icons:['🤾','🦘','👊'],bars:[70,60,30],hp:720,dmg:54,range:60,rate:1,speed:170,desc:'Боєць. Кидає ворогів і стрибає.',q:['Dispose',10],w:['Rebound',9],r:['Unleash',40]}};
 const cv=$('c'),g=cv.getContext('2d');
-let units,shots,fx,zones,me,bot,time,waveT,over=true,cam={x:0,y:0},mouse={x:0,y:0};
+let units,shots,fx,zones,me,time,waveT,over=true,cam={x:0,y:0},mouse={x:0,y:0};
 
 let uid=0;
-function unit(o){const u=Object.assign({id:++uid,cd:0,speed:0,stun:0,slow:0,busy:0,aim:0,haste:0,dd:0,rot:false,dead:false},o);u.max=u.hp;units.push(u);return u}
+function unit(o){const u=Object.assign({id:++uid,cd:0,speed:0,stun:0,slow:0,busy:0,aim:0,haste:0,dd:0,silence:0,disarm:0,burn:0,unleash:0,ghost:0,alacrity:0,rot:false,dead:false},o);u.max=u.hp;units.push(u);return u}
 function hero(type,team){const d=HEROES[type],x=team?W-130:130;
- return unit({kind:'hero',type,team,x,y:MID,r:20,hp:d.hp,dmg:d.dmg,range:d.range,rate:d.rate,speed:d.speed,gold:0,xp:0,lvl:1,cool:{q:0,w:0,r:0},respawn:0,move:null,target:null,kills:0,deaths:0,earned:0,aegis:false,revive:null})}
-function start(type,rival){
+ return unit({kind:'hero',type,team,x,y:MID,r:20,hp:d.hp,dmg:d.dmg,range:d.range,rate:d.rate,speed:d.speed,gold:0,xp:0,lvl:1,cool:{q:0,w:0,r:0},respawn:0,move:null,target:null,kills:0,deaths:0,earned:0,aegis:false,revive:null,orbs:[],spells:[],sc:{}})}
+const heroes=()=>units.filter(u=>u.kind==='hero');
+const homeX=team=>team?W-130:130;
+// slots: [{type,team,ctl:'me'|'human'|'bot'}]; solo послаблює ворожих ботів
+function start(slots,solo){
  units=[];shots=[];fx=[];zones=[];parts=[];shake=0;banner=null;time=0;waveT=2;over=false;rune=null;runeT=30;roshT=0;
  for(const t of[0,1]){const m=v=>t?W-v:v;
   unit({kind:'base',team:t,x:m(130),y:MID-150,r:52,hp:1800,dmg:0,range:0,rate:1});
-  unit({kind:'tower',team:t,x:m(650),y:MID-70,r:30,hp:1400,dmg:75,range:260,rate:1})}
- me=hero(type,0);const others=Object.keys(HEROES).filter(k=>k!==type);
- bot=hero(rival||others[Math.random()*others.length|0],1);
- if(!rival){level=LEVELS[$('diff').value];bot.dmg=Math.round(bot.dmg*level.dmg);bot.hp=bot.max=Math.round(bot.max*level.hp)}
- showGame(type);
+  unit({kind:'tower',team:t,x:m(650),y:MID-70,r:30,hp:slots.length>2?1800:1400,dmg:75,range:260,rate:1})}
+ level=LEVELS[$('diff').value];
+ const made=slots.map(sl=>{const h=hero(sl.type,sl.team);h.ctl=sl.ctl;
+  h.sy=h.y=slots.length>2?MID+(slots.filter(x=>x.team===sl.team).indexOf(sl)?55:-45):MID;
+  if(solo&&sl.ctl==='bot'&&sl.team===1){h.dmg=Math.round(h.dmg*level.dmg);h.hp=h.max=Math.round(h.max*level.hp)}
+  return h});
+ me=made.find(h=>h.ctl==='me');showGame(me.type);
+ return made;
 }
 function showGame(type){
  $('menu').hidden=true;$('hud').hidden=false;$('top').hidden=false;
- const d=HEROES[type];$('hName').textContent=d.name;$('hEmb').textContent=d.name[0];$('hEmb').style.setProperty('--c',d.c);
- for(const[i,k]of['q','w','r'].entries()){const el=$('k'+k);el.innerHTML=`<kbd>${k.toUpperCase()}</kbd>${d.icons[i]}<div class="cd"></div>`;el.title=d[k][0]}
+ const d=HEROES[type];$('hName').textContent=d.name;$('hEmb').textContent=d.ab;$('hEmb').style.setProperty('--c',d.c);
+ const inv=type==='invoker';
+ for(const k of['e','d','f'])$('k'+k).hidden=!inv;
+ $('book').hidden=!inv;
+ if(inv){
+  const key=(k,icon,label)=>{$('k'+k).innerHTML=`<kbd>${k.toUpperCase()}</kbd>${icon}<small>${label}</small><div class="cd"></div>`;$('k'+k).title=label};
+  key('q','🔵','Quas');key('w','🟣','Wex');key('e','🟠','Exort');key('r','🌀','Invoke');key('d','·','');key('f','·','');
+  const dots=id=>['q','w','e'].map((o,i)=>`<i style="background:${ORBS[o]}"></i>`.repeat(+id[i])).join('');
+  $('book').innerHTML='<b>Рецепти (H: сховати)</b>'+Object.entries(SPELLS).map(([id,sp])=>`<div>${dots(id)} ${sp.icon} ${sp.name}</div>`).join('');
+ }else for(const[i,k]of['q','w','r'].entries()){const el=$('k'+k);el.innerHTML=`<kbd>${k.toUpperCase()}</kbd>${d.icons[i]}<div class="cd"></div>`;el.title=d[k][0]}
 }
-let net=null,events=[]; // net: {role:'host'|'guest',peer,conn}
+let net=null,events=[]; // net: {role,peer,conns (хост) | conn (гість)}
 let parts=[],shake=0,banner=null;
 function burst(x,y,color,n,speed=160,size=4,life=.6){
  if(net?.role==='host'&&events.length<150)events.push([Math.round(x),Math.round(y),color,n,speed,size,life]);
  for(let i=0;i<n&&parts.length<600;i++){const a=Math.random()*7,v=speed*(.3+Math.random()*.7);
   parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,color,size:size*(.5+Math.random()),t:life*(.5+Math.random()*.5),life})}}
 // повідомлення зберігається нейтрально, щоб кожен гравець бачив його зі свого боку
-const announce=(type,team)=>banner={type,team,t:2.2};
+const announce=(type,team,id)=>banner={type,team,id,t:2.2};
 function bannerText(b){const mine=b.team===me.team;
  if(b.type==='first')return['Перша кров!','#f0c65a'];
- if(b.type==='aegis')return mine?['Ти отримав Aegis!','#f0c65a']:['Ворог отримав Aegis!','#f0654c'];
+ if(b.type==='aegis')return b.id===me.id?['Ти отримав Aegis!','#f0c65a']:mine?['Союзник отримав Aegis!','#4fd6ad']:['Ворог отримав Aegis!','#f0654c'];
  if(b.type==='tower')return mine?['Твою вежу зруйновано!','#f0654c']:['Вежу ворога зруйновано!','#4fd6ad'];
- return mine?['Тебе вбито','#f0654c']:['Ворога вбито!','#f0c65a']}
+ return b.id===me.id?['Тебе вбито','#f0654c']:mine?['Союзника вбито','#f0654c']:['Ворога вбито!','#f0c65a']}
 const summary=()=>`Час ${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')}. Убивства: ${me.kills}, смерті: ${me.deaths}, зароблено золота: ${me.earned}, рівень: ${me.lvl}.`;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const alive=u=>u&&!u.dead;
-const foes=(u,range)=>units.filter(v=>!v.dead&&v.team!==u.team&&v.team!==2&&dist(u,v)-v.r<=range);
+const foes=(u,range)=>units.filter(v=>!v.dead&&v.team!==u.team&&v.team!==2&&!(v.ghost>0)&&dist(u,v)-v.r<=range);
 const nearest=(u,list)=>list.sort((a,b)=>dist(u,a)-dist(u,b))[0];
 const shielded=b=>b.kind==='base'&&units.some(v=>v.kind==='tower'&&v.team===b.team&&!v.dead);
 
@@ -166,13 +198,13 @@ function die(v,by){
  v.dead=true;v.hp=0;
  const big=v.kind!=='creep';burst(v.x,v.y,v.team?'#f0654c':'#4fd6ad',big?60:16,big?300:150,big?6:4,big?1.1:.6);
  if(v.kind==='tower'){shake=.6;announce('tower',v.team)}
- if(v.kind==='hero'){shake=.35;const first=me.kills+bot.kills===0&&by.kind==='hero';announce(first?'first':'kill',v.team)}v.rot=false;v.stun=v.slow=v.busy=v.aim=v.haste=v.dd=0;
+ if(v.kind==='hero'){shake=.35;const first=heroes().every(h=>!h.kills)&&by.kind==='hero';announce(first?'first':'kill',v.team,v.id)}v.rot=false;v.stun=v.slow=v.busy=v.aim=v.haste=v.dd=v.silence=v.disarm=v.burn=v.unleash=v.ghost=v.alacrity=0;
  const reward={creep:[22,40],hero:[150,140],tower:[200,150],base:[0,0],rosh:[300,250]}[v.kind];
  if(by.kind==='hero'){by.gold+=reward[0];by.earned+=reward[0];if(v.kind==='hero')by.kills++;fx.push({x:v.x,y:v.y,text:'+'+reward[0],t:1})}
- for(const h of[me,bot])if(h.team!==v.team&&(v.kind!=='rosh'||h===by)&&!h.dead&&dist(h,v)<450){h.xp+=reward[1];
+ for(const h of heroes())if(h.team!==v.team&&(v.kind!=='rosh'||h===by)&&!h.dead&&dist(h,v)<450){h.xp+=reward[1];
   while(h.lvl<10&&h.xp>=h.lvl*120){h.xp-=h.lvl*120;h.lvl++;h.max+=60;h.hp+=60;h.dmg+=6}}
  if(v.kind==='hero'){v.deaths++;v.respawn=5+v.lvl;if(v.aegis){v.aegis=false;v.respawn=3;v.revive={x:v.x,y:v.y}}}
- if(v.kind==='rosh'){roshT=120;shake=.6;if(by.kind==='hero'){by.aegis=true;announce('aegis',by.team)}}
+ if(v.kind==='rosh'){roshT=120;shake=.6;if(by.kind==='hero'){by.aegis=true;announce('aegis',by.team,by.id)}}
  if(v.kind==='base')end(1-v.team);
 }
 function end(winner){over=true;const win=winner===me.team;
@@ -181,12 +213,12 @@ function end(winner){over=true;const win=winner===me.team;
  $('title').textContent=win?'Перемога!':'Поразка';
  $('sub').textContent=summary()+' Щоб зіграти ще раз, обери героя й режим.';
  menu()}
-function menu(){$('menu').hidden=false;$('hud').hidden=true;$('top').hidden=true;busy(false)}
+function menu(){$('menu').hidden=false;$('hud').hidden=true;$('top').hidden=true;$('book').hidden=true;$('begin').hidden=true;busy(false)}
 
 function step(u,p,dt){const d=Math.hypot(p.x-u.x,p.y-u.y);if(d<2)return true;
- const s=Math.min(d,u.speed*(u.slow>0?.6:1)*(u.haste>0?1.5:1)*dt);u.face=Math.atan2(p.y-u.y,p.x-u.x);u.walk=(u.walk||0)+s*.12;u.x+=(p.x-u.x)/d*s;u.y+=(p.y-u.y)/d*s;clamp(u);return false}
+ const s=Math.min(d,u.speed*(u.slow>0?.6:1)*(u.haste>0?1.5:1)*(1+.05*count(u,'w'))*dt);u.face=Math.atan2(p.y-u.y,p.x-u.x);u.walk=(u.walk||0)+s*.12;u.x+=(p.x-u.x)/d*s;u.y+=(p.y-u.y)/d*s;clamp(u);return false}
 function clamp(u){u.x=Math.max(20,Math.min(W-20,u.x));u.y=Math.max(MID-250,Math.min(MID+250,u.y))}
-function attack(u,v){if(u.cd>0)return;const dmg=u.dmg*(u.dd>0?2:1);u.cd=u.rate;u.swing=.2;u.face=Math.atan2(v.y-u.y,v.x-u.x);
+function attack(u,v){if(u.cd>0||u.disarm>0)return;const dmg=(u.dmg+7*count(u,'e')+(u.alacrity>0?35:0))*(u.dd>0?2:1);u.ghost=0;u.cd=u.rate*(u.unleash>0?.45:1)*(u.alacrity>0?.65:1)*(1-.06*count(u,'w'));u.swing=.2;u.face=Math.atan2(v.y-u.y,v.x-u.x);
  if(u.range>80)shots.push({x:u.x,y:u.y,target:v,dmg,by:u,speed:620,r:5});else hurt(v,dmg,u)}
 const reach=u=>u.range+(u.aim>0?160:0);
 const inRange=(u,v)=>dist(u,v)<=reach(u)+v.r;
@@ -196,11 +228,56 @@ const ring=(x,y,r,color,t=.4)=>fx.push({x,y,r,color,t,life:t});
 const area=(h,x,y,r)=>units.filter(v=>!v.dead&&v.team!==h.team&&mobile(v)&&Math.hypot(v.x-x,v.y-y)<=r+v.r);
 // ворог під курсором; герої мають перевагу
 function pick(h,aim,range,heroOnly){
- const list=units.filter(v=>!v.dead&&v.team!==h.team&&mobile(v)&&(!heroOnly||v.kind==='hero')&&dist(h,v)<=range+v.r&&Math.hypot(v.x-aim.x,v.y-aim.y)<160);
+ const list=units.filter(v=>!v.dead&&v.team!==h.team&&mobile(v)&&!(v.ghost>0)&&(!heroOnly||v.kind==='hero')&&dist(h,v)<=range+v.r&&Math.hypot(v.x-aim.x,v.y-aim.y)<160);
  return list.find(v=>v.kind==='hero')||nearest(aim,list)}
 
+// ключ рецепта: кількість сфер Quas, Wex, Exort
+const SPELLS={
+ '300':{name:'Cold Snap',icon:'❄️',cd:14},'210':{name:'Ghost Walk',icon:'👻',cd:25},'201':{name:'Ice Wall',icon:'🧊',cd:18},
+ '030':{name:'EMP',icon:'🔋',cd:18},'120':{name:'Tornado',icon:'🌪️',cd:18},'021':{name:'Alacrity',icon:'💨',cd:14},
+ '003':{name:'Sun Strike',icon:'🌞',cd:16},'102':{name:'Forge Spirit',icon:'🔥',cd:22},'012':{name:'Chaos Meteor',icon:'☄️',cd:22},
+ '111':{name:'Deafening Blast',icon:'📢',cd:24}};
+const ORBS={q:'#6cc8ff',w:'#d67bff',e:'#ffab3d'};
+const count=(h,o)=>(h.orbs||[]).filter(x=>x===o).length;
+const recipe=orbs=>['q','w','e'].map(o=>orbs.filter(x=>x===o).length).join('');
+function invokerCast(h,key,aim){
+ if(over||h.dead||h.stun>0)return false;
+ if(ORBS[key]){h.orbs=[...h.orbs,key].slice(-3);return true}
+ if(h.silence>0)return false;
+ if(key==='r'){
+  if(h.cool.r>0||h.orbs.length<3)return false;
+  const id=recipe(h.orbs);if(h.spells[0]===id)return false;
+  h.spells=[id,h.spells[0]].filter(Boolean);h.cool.r=HEROES.invoker.r[1];burst(h.x,h.y,'#ffffff',18);return true}
+ const id=h.spells[key==='d'?0:1];
+ if(!id||h.sc[id]>0||!spell(h,id,aim))return false;
+ h.sc[id]=SPELLS[id].cd;if(id!=='210')h.ghost=0;return true;
+}
+function spell(h,id,aim){
+ const dx=aim.x-h.x,dy=aim.y-h.y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d,L=h.lvl;
+ const at=range=>{const l=Math.min(d,range);return{x:h.x+nx*l,y:h.y+ny*l}};
+ const line=o=>shots.push(Object.assign({x:h.x,y:h.y,by:h,line:true,hit:new Set()},o));
+ const later=(t,fn)=>zones.push({t,tick(dt){if(this.t<=dt)fn()}});
+ if(id==='300'){const v=pick(h,aim,450);if(!v)return false;let next=0;
+  zones.push({t:4,tick(dt){if(v.dead){this.t=0;return}next-=dt;if(next<=0){next=.8;v.stun=Math.max(v.stun,.25);burst(v.x,v.y,'#a8e6ff',18);hurt(v,30+L*3,h)}}})}
+ else if(id==='210'){h.ghost=7;h.target=null;burst(h.x,h.y,'#bfe6ff',30)}
+ else if(id==='201'){const cx=h.x+nx*110,cy=h.y+ny*110,wall=[-3,-2,-1,0,1,2,3].map(i=>({x:cx-ny*i*34,y:cy+nx*i*34}));
+  for(const c of wall)ring(c.x,c.y,22,'#a8e6ff',6);
+  zones.push({t:6,tick(dt){for(const v of units)if(!v.dead&&v.team!==h.team&&mobile(v)&&wall.some(c=>dist(c,v)<30+v.r)){v.slow=Math.max(v.slow,.6);hurt(v,(30+L*4)*dt,h)}}})}
+ else if(id==='030'){const c=at(500);ring(c.x,c.y,150,'#d67bff',1.8);
+  later(1.8,()=>{burst(c.x,c.y,'#d67bff',60,320,6,.8);shake=Math.max(shake,.3);for(const v of area(h,c.x,c.y,150)){v.silence=Math.max(v.silence,1.5);hurt(v,150+L*15,h)}})}
+ else if(id==='120')line({vx:nx*600,vy:ny*600,life:1.1,dmg:60+L*10,r:34,stun:1.7,color:'#cfd8ff'});
+ else if(id==='021'){const v=heroes().find(u=>!u.dead&&u.team===h.team&&dist(u,aim)<60&&dist(u,h)<500)||h;v.alacrity=9;burst(v.x,v.y,'#ff9ad5',30)}
+ else if(id==='003'){const c=at(1200);ring(c.x,c.y,70,'#ffe27a',1.4);
+  later(1.4,()=>{fx.push({x:c.x,y:c.y-500,x2:c.x,y2:c.y,color:'#ffe27a',t:.35,life:.35});burst(c.x,c.y,'#ffe27a',50,260,6,.8);shake=Math.max(shake,.3);for(const v of area(h,c.x,c.y,70))hurt(v,200+L*18,h)})}
+ else if(id==='102'){const u=unit({kind:'creep',spirit:true,life:25,team:h.team,x:h.x+nx*40,y:h.y+ny*40,r:15,hp:300+L*30,dmg:25+L*4,range:190,rate:1,speed:110});clamp(u);burst(u.x,u.y,'#ffab3d',30)}
+ else if(id==='012')line({vx:nx*380,vy:ny*380,life:1.8,dmg:230+L*18,r:55,stun:.3,color:'#ff8a3d'});
+ else if(id==='111')line({vx:nx*650,vy:ny*650,life:.8,dmg:120+L*14,r:60,disarm:3,push:90,color:'#e6e0ff'});
+ return true;
+}
 function cast(h,key,aim){
- if(over||h.dead||h.stun>0||h.busy>0||h.cool[key]>0||(key==='r'&&h.lvl<ULT))return false;
+ if(h.type==='invoker')return invokerCast(h,key,aim);
+ if(!['q','w','r'].includes(key))return false;
+ if(over||h.dead||h.stun>0||h.busy>0||h.silence>0||h.cool[key]>0||(key==='r'&&h.lvl<ULT))return false;
  const dx=aim.x-h.x,dy=aim.y-h.y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d,p=h.lvl*12,id=h.type+key;
  const line=o=>shots.push(Object.assign({x:h.x,y:h.y,by:h,line:true,hit:new Set()},o));
  const at=range=>{const l=Math.min(d,range);return{x:h.x+nx*l,y:h.y+ny*l}};
@@ -219,29 +296,54 @@ function cast(h,key,aim){
  else if(id==='linaw'){const c=at(420);ring(c.x,c.y,95,'#ffd54a',.7);
   zones.push({t:.7,tick(dt){if(this.t<=dt){ring(c.x,c.y,95,'#ff5a1f');burst(c.x,c.y,'#ffb02e',50,280,7,.8);shake=Math.max(shake,.25);for(const v of area(h,c.x,c.y,95)){v.stun=Math.max(v.stun,1.4);hurt(v,80+p,h)}}}})}
  else if(id==='linar'){const v=pick(h,aim,420);if(!v)return false;fx.push({x:h.x,y:h.y,x2:v.x,y2:v.y,color:'#9fd8ff',t:.3,life:.3});burst(v.x,v.y,'#9fd8ff',45,320,5,.7);shake=Math.max(shake,.35);hurt(v,350+h.lvl*25,h)}
+ else if(id==='lionq')line({vx:nx*800,vy:ny*800,life:.6,dmg:80+p,r:26,stun:1.4,color:'#e0a84a'});
+ else if(id==='lionw'){const v=pick(h,aim,400);if(!v)return false;v.silence=v.disarm=v.slow=2.5;v.target=null;burst(v.x,v.y,'#9be86a',35);ring(v.x,v.y,36,'#9be86a')}
+ else if(id==='lionr'){const v=pick(h,aim,450);if(!v)return false;fx.push({x:h.x,y:h.y,x2:v.x,y2:v.y,color:'#ff3b5c',t:.35,life:.35});burst(v.x,v.y,'#ff3b5c',45,320,5,.7);shake=Math.max(shake,.35);hurt(v,380+h.lvl*25,h)}
+ else if(id==='doomq'){h.burn=h.haste=6;ring(h.x,h.y,130,'#ff7a1a')}
+ else if(id==='doomw'){const v=pick(h,aim,140);if(!v)return false;v.stun=Math.max(v.stun,.8);burst(v.x,v.y,'#ff7a1a',30);hurt(v,90+p,h)}
+ else if(id==='doomr'){const v=pick(h,aim,380,true)||pick(h,aim,380);if(!v)return false;v.silence=7;shake=Math.max(shake,.3);
+  zones.push({t:7,tick(dt){if(v.dead){this.t=0;return}hurt(v,(45+h.lvl*4)*dt,h);if(Math.random()<.5)burst(v.x,v.y,'#ff2a1a',2,70,6,.5)}})}
+ else if(id==='shadowfiendq'||id==='shadowfiendw'){const l=key==='q'?330:150,c={x:h.x+nx*l,y:h.y+ny*l};ring(c.x,c.y,100,'#ff3355');burst(c.x,c.y,'#7a1030',40,200,8,.7);for(const v of area(h,c.x,c.y,100))hurt(v,120+p,h)}
+ else if(id==='shadowfiendr'){h.busy=1.2;h.move=null;h.target=null;ring(h.x,h.y,300,'#ff335566',1.2);
+  zones.push({t:1.2,tick(dt){if(h.dead||h.stun>0){h.busy=0;this.t=0;return}if(this.t<=dt){ring(h.x,h.y,300,'#ff3355',.6);burst(h.x,h.y,'#ff3355',90,520,7,.9);shake=.5;for(const v of area(h,h.x,h.y,300)){v.slow=Math.max(v.slow,3);hurt(v,260+h.lvl*22,h)}}}})}
+ else if(id==='marciq'){const v=pick(h,aim,130);if(!v)return false;v.x=h.x-(v.x-h.x);v.y=h.y-(v.y-h.y);clamp(v);v.stun=Math.max(v.stun,1);v.move=v.target=null;ring(v.x,v.y,50,'#7df0df');hurt(v,80+p,h)}
+ else if(id==='marciw'){const c=at(280);h.x=c.x;h.y=c.y;clamp(h);h.move=null;ring(h.x,h.y,100,'#7df0df');burst(h.x,h.y,'#c9fff6',35,240);for(const v of area(h,h.x,h.y,100)){v.stun=Math.max(v.stun,1);hurt(v,70+p,h)}}
+ else if(id==='marcir'){h.unleash=h.haste=8;burst(h.x,h.y,'#7df0df',50);ring(h.x,h.y,60,'#7df0df')}
  h.cool[key]=HEROES[h.type][key][1];return true;
 }
 function buy(h,i){const cost=[100,100,80][i];if(over||h.gold<cost)return;h.gold-=cost;
  if(i===0)h.dmg+=10;if(i===1){h.max+=150;h.hp+=150}if(i===2)h.speed=Math.min(260,h.speed+20)}
 
 function heroAct(h,dt){
- if(h.target&&!alive(h.target))h.target=null;
+ if(h.target&&(!alive(h.target)||h.target.ghost>0))h.target=null;
  if(h.stun>0||h.busy>0)return;
  if(h.target){if(inRange(h,h.target))attack(h,h.target);else step(h,h.target,dt)}
  else if(h.move){if(step(h,h.move,dt))h.move=null}
- else{const v=nearest(h,foes(h,reach(h)));if(v&&!shielded(v))attack(h,v)}
+ else if(!(h.ghost>0)){const v=nearest(h,foes(h,reach(h)));if(v&&!shielded(v))attack(h,v)}
+}
+function botInvoker(h,enemy,g){
+ for(const[i,key]of['d','f'].entries()){const id=h.spells[i];if(id&&!(h.sc[id]>0)&&g<(id==='003'?800:430))cast(h,key,id==='021'?h:enemy)}
+ const next=['012','003','300','111','030','021','120'].find(id=>!h.spells.includes(id)&&!(h.sc[id]>0));
+ if(next&&h.cool.r<=0&&h.spells.every(id=>h.sc[id]>0)||h.spells.length<2&&next){
+  for(const[i,o]of['q','w','e'].entries())for(let n=0;n<+next[i];n++)cast(h,o,h);cast(h,'r',h)}
 }
 function think(h){
- const home={x:W-130,y:MID},enemy=me;
+ const dir=h.team?-1:1,home={x:homeX(h.team),y:h.sy};
+ const enemy=nearest(h,heroes().filter(v=>v.team!==h.team&&!v.dead&&!(v.ghost>0)));
  h.target=null;h.move=null;
  for(let i=0;i<3;i++)if(h.gold>=150)buy(h,(h.lvl+i)%2);
  if(h.hp<h.max*.3)h.retreat=true;if(h.hp>h.max*.85)h.retreat=false;
  if(h.rot&&(h.hp<h.max*.35||!area(h,h.x,h.y,120).length))cast(h,'w',h);
  if(h.retreat){h.move=home;return}
  if(rune&&dist(h,rune)<420){h.move={x:rune.x,y:rune.y};return}
- const seeHero=!enemy.dead&&dist(h,enemy)<340;
+ const seeHero=enemy&&dist(h,enemy)<340;
 
- if(!enemy.dead&&Math.random()<level.cast){const g=dist(h,enemy);
+ if(enemy&&Math.random()<level.cast){const g=dist(h,enemy);
+  if(h.type==='lion'){if(g<430)cast(h,'q',enemy);if(g<380)cast(h,'w',enemy);if(g<440&&(enemy.hp<380+h.lvl*25||h.lvl>6))cast(h,'r',enemy)}
+  if(h.type==='doom'){if(g<260)cast(h,'q',h);if(g<130)cast(h,'w',enemy);if(g<360)cast(h,'r',enemy)}
+  if(h.type==='invoker')botInvoker(h,enemy,g);
+  if(h.type==='shadowfiend'){if(g>250&&g<420)cast(h,'q',enemy);if(g>70&&g<240)cast(h,'w',enemy);if(g<220)cast(h,'r',h)}
+  if(h.type==='marci'){if(g<130)cast(h,'q',enemy);else if(g<340)cast(h,'w',enemy);if(g<200)cast(h,'r',h)}
   if(h.type==='pudge'){if(g<130)cast(h,'r',enemy);else if(g<450)cast(h,'q',enemy);if(g<110&&!h.rot)cast(h,'w',h)}
   if(h.type==='sniper'){if(g<500)cast(h,'q',enemy);if(g<420)cast(h,'w',h);if(enemy.hp<300+h.lvl*20)cast(h,'r',enemy)}
   if(h.type==='lina'){if(g<400)cast(h,'w',enemy);if(g<420)cast(h,'q',enemy);if(enemy.hp<350+h.lvl*25||g<300&&h.lvl>6)cast(h,'r',enemy)}
@@ -255,14 +357,14 @@ function think(h){
  if(low)h.target=low;
  else if(seeHero&&safe(enemy)&&h.hp/h.max>enemy.hp/enemy.max*.9)h.target=enemy;
  else if(near.length)h.target=nearest(h,near);
- else{const mate=units.filter(v=>v.kind==='creep'&&v.team===h.team&&!v.dead).sort((a,b)=>a.x-b.x)[0];
-  h.move=mate?{x:mate.x+60,y:mate.y}:{x:W-600,y:MID}}
+ else{const mate=units.filter(v=>v.kind==='creep'&&v.team===h.team&&!v.dead).sort((a,b)=>(b.x-a.x)*dir)[0];
+  h.move=mate?{x:mate.x-60*dir,y:mate.y+(h.sy-MID)}:{x:h.team?W-600:600,y:h.sy}}
 }
 
 const RUNES={haste:{color:'#ff5a4a',icon:'👟',name:'Швидкість'},dd:{color:'#4aa8ff',icon:'⚔️',name:'Подвійна шкода'},heal:{color:'#5dff8a',icon:'💚',name:'Лікування'}};
 function runes(dt){
  if(!rune){runeT-=dt;if(runeT<=0){const t=Object.keys(RUNES);rune={type:t[Math.random()*t.length|0],x:W/2,y:MID+(Math.random()<.5?-170:170)}}return}
- const h=[me,bot].find(h=>!h.dead&&dist(h,rune)<h.r+18);if(!h)return;
+ const h=heroes().find(h=>!h.dead&&dist(h,rune)<h.r+18);if(!h)return;
  if(rune.type==='heal')h.hp=h.max;else h[rune.type]=rune.type==='haste'?10:14;
  burst(rune.x,rune.y,RUNES[rune.type].color,40,240,5,.8);
  fx.push({x:h.x,y:h.y-20,text:RUNES[rune.type].name,color:RUNES[rune.type].color,t:1});
@@ -272,7 +374,7 @@ const PIT={x:W/2-170,y:MID+215};
 function roshan(dt){
  let b=units.find(u=>u.kind==='rosh'&&!u.dead);
  if(!b){roshT-=dt;if(roshT<=0)unit({kind:'rosh',team:2,...PIT,r:34,hp:1800,dmg:60,range:70,rate:1.2});return}
- const near=[me,bot].filter(h=>!h.dead&&dist(h,b)<190);
+ const near=heroes().filter(h=>!h.dead&&dist(h,b)<190);
  if(b.angry>0&&near.length){const v=nearest(b,near);if(inRange(b,v))attack(b,v)}else b.hp=Math.min(b.max,b.hp+120*dt);
  b.angry=(b.angry||0)-dt}
 function update(dt){
@@ -280,17 +382,20 @@ function update(dt){
  if(waveT<=0){waveT=20;const grow=Math.floor(time/60);
   for(const t of[0,1])for(let i=0;i<4;i++){const ranged=i===3;
    unit({kind:'creep',team:t,x:t?W-220-i*30:220+i*30,y:MID+(i-1.5)*28,r:13,hp:(ranged?220:320)+grow*30,dmg:(ranged?24:18)+grow*3,range:ranged?180:40,rate:1.1,speed:75})}}
- if(!net&&!bot.dead&&!bot.stun&&!bot.busy){bot.think=(bot.think||0)-dt;if(bot.think<=0){bot.think=level.think;think(bot)}}
+ for(const h of heroes())if(h.ctl==='bot'&&!h.dead&&!h.stun&&!h.busy){h.wait=(h.wait||0)-dt;if(h.wait<=0){h.wait=level.think;think(h)}}
  runes(dt);roshan(dt);
  for(const u of units){
   u.cd-=dt;
-  for(const k of['stun','slow','busy','aim','haste','dd'])u[k]=Math.max(0,u[k]-dt);
+  if(u.spirit){u.life-=dt;if(u.life<=0){u.dead=true;burst(u.x,u.y,'#ffab3d',20);continue}}
+  for(const k of['stun','slow','busy','aim','haste','dd','silence','disarm','burn','unleash','ghost','alacrity'])u[k]=Math.max(0,u[k]-dt);
   if(u.kind==='hero'){
    for(const k of['q','w','r'])u.cool[k]=Math.max(0,u.cool[k]-dt);u.aggro=(u.aggro||0)-dt;
-   if(u.dead){u.respawn-=dt;if(u.respawn<=0)Object.assign(u,{dead:false,hp:u.max,x:u.team?W-130:130,y:MID,move:null,target:null,retreat:false},u.revive,{revive:null});continue}
-   const near=Math.hypot(u.x-(u.team?W-130:130),u.y-MID)<190;
-   u.hp=Math.min(u.max,u.hp+(near?u.max*.15:3)*dt);
+   if(u.dead){u.respawn-=dt;if(u.respawn<=0)Object.assign(u,{dead:false,hp:u.max,x:homeX(u.team),y:u.sy,move:null,target:null,retreat:false},u.revive,{revive:null});continue}
+   const near=Math.hypot(u.x-homeX(u.team),u.y-MID)<190;
+   u.hp=Math.min(u.max,u.hp+((near?u.max*.15:3)+4*count(u,'q'))*dt);
+   for(const k in u.sc)u.sc[k]=Math.max(0,u.sc[k]-dt);
    if(u.rot){for(const v of area(u,u.x,u.y,120)){v.slow=Math.max(v.slow,.2);hurt(v,(40+u.lvl*5)*dt,u)}u.hp=Math.max(1,u.hp-20*dt)}
+   if(u.burn>0){for(const v of area(u,u.x,u.y,130))hurt(v,(30+u.lvl*4)*dt,u);if(Math.random()<.7)burst(u.x+Math.random()*200-100,u.y+Math.random()*120-60,'#ff7a1a',2,40,5,.6)}
    heroAct(u,dt);
   }
   if(u.dead||over||u.stun>0)continue;
@@ -306,7 +411,7 @@ function update(dt){
  }
  for(const s of shots){
   if(s.line){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
-   for(const v of units)if(!v.dead&&v.team!==s.by.team&&(v.kind==='creep'||v.kind==='hero')&&!s.hit.has(v)&&dist(s,v)<v.r+s.r){s.hit.add(v);hurt(v,s.dmg,s.by);
+   for(const v of units)if(!v.dead&&v.team!==s.by.team&&(v.kind==='creep'||v.kind==='hero')&&!s.hit.has(v)&&dist(s,v)<v.r+s.r){s.hit.add(v);if(s.stun)v.stun=Math.max(v.stun,s.stun);if(s.disarm)v.disarm=Math.max(v.disarm,s.disarm);if(s.push){v.x+=s.vx/650*s.push;v.y+=s.vy/650*s.push;clamp(v)}hurt(v,s.dmg,s.by);
     if(s.hook){const h=s.by;if(!v.dead&&!h.dead){v.x=h.x+(h.team?-45:45);v.y=h.y;v.stun=Math.max(v.stun,.4)}s.done=true;break}}
    if(s.life<=0)s.done=true}
   else{const v=s.target;if(v.dead){s.done=true;continue}
@@ -372,6 +477,8 @@ function drawBuilding(u){
  if(u.kind==='tower'){g.strokeStyle=col+'66';g.setLineDash([10,12]);g.lineDashOffset=-time*20;g.beginPath();g.arc(x,y,u.range,0,7);g.stroke();g.setLineDash([])}
 }
 function drawUnit(u){
+ if(u.ghost>0&&u.team!==me.team)return;
+ g.globalAlpha=u.ghost>0?.4:1;
  const[light,dark,col]=TEAM[u.team];
  const building=u.kind==='tower'||u.kind==='base';
  if(building)drawBuilding(u);
@@ -389,14 +496,18 @@ function drawUnit(u){
    poly([[x+Math.cos(f)*(u.r+14),y+Math.sin(f)*(u.r+14)],[x+Math.cos(f+.4)*u.r,y+Math.sin(f+.4)*u.r],[x+Math.cos(f-.4)*u.r,y+Math.sin(f-.4)*u.r]],'#f4ecd0');
    orb(x,y,u.r+2,'#f6e2a0','#6b4a15');orb(x,y,u.r-2,c,'#0d1412');
    g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(x,y,u.r-4,0,7);g.stroke();g.lineWidth=1;
-   g.fillStyle='#fff';g.font="20px 'Russo One',system-ui";g.fillText(HEROES[u.type].name[0],x,y+7);
-   g.font="600 13px 'Exo 2',system-ui";g.lineWidth=3;g.strokeStyle='#000c';const label=`${u===me?'Ти: ':''}${HEROES[u.type].name} · ${u.lvl}`;g.strokeText(label,u.x,u.y-u.r-19);g.fillStyle=u===me?'#f0c65a':'#ffd5cd';g.fillText(label,u.x,u.y-u.r-19);if(u.aegis)g.fillText('🛡️ Aegis',u.x,u.y-u.r-35);g.lineWidth=1;
+   g.fillStyle='#fff';g.font="17px 'Russo One',system-ui";g.fillText(HEROES[u.type].ab,x,y+7);
+   g.font="600 13px 'Exo 2',system-ui";g.lineWidth=3;g.strokeStyle='#000c';const label=`${u===me?'Ти: ':''}${HEROES[u.type].name} · ${u.lvl}`;g.strokeText(label,u.x,u.y-u.r-19);g.fillStyle=u===me?'#f0c65a':u.team?'#ffd5cd':'#cffff0';g.fillText(label,u.x,u.y-u.r-19);if(u.aegis)g.fillText('🛡️ Aegis',u.x,u.y-u.r-35);g.lineWidth=1;
   }else{
    orb(x,y+2,u.r,col,dark);orb(x,y-u.r*.55,u.r*.6,light,dark);
    g.strokeStyle=u.range>80?'#c9a26a':'#e4e8ea';g.lineWidth=3;g.beginPath();
    const hx=x+Math.cos(f+.9)*u.r,hy=y+Math.sin(f+.9)*u.r;g.moveTo(hx,hy);g.lineTo(hx+Math.cos(f)*15,hy+Math.sin(f)*15);g.stroke();g.lineWidth=1;
    if(u.range>80)orb(hx+Math.cos(f)*16,hy+Math.sin(f)*16,4,'#fff',col);
   }
+  const state=u.silence>0?(u.disarm>0?'🐸 перетворено':'🔇 без здібностей'):'';if(state){g.font='600 12px system-ui';g.fillStyle='#fff';g.fillText(state,u.x,u.y+u.r+22)}
+  if(u.unleash>0){g.strokeStyle='#7df0df';g.lineWidth=3;g.beginPath();g.arc(x,y,u.r+8+Math.sin(time*20)*2,0,7);g.stroke();g.lineWidth=1}
+  if(hero&&u.orbs)u.orbs.forEach((o,i)=>{const a=time*2.5+i*2.1;orb(x+Math.cos(a)*34,y+Math.sin(a)*18-6,7,'#fff',ORBS[o])});
+  if(u.spirit)orb(x,y-4,u.r,'#fff2b0','#e2551c');
   if(u.flash>0){g.globalAlpha=u.flash*5;g.fillStyle='#fff';circle(x,y,u.r);g.globalAlpha=1}
   if(u.aim>0){g.strokeStyle='#ffffff55';g.beginPath();g.arc(u.x,u.y,reach(u),0,7);g.stroke()}
   if(u.stun>0){g.fillStyle='#ffd54a';g.font='16px system-ui';for(let i=0;i<3;i++){const a=time*5+i*2.1;g.fillText('★',u.x+Math.cos(a)*18,u.y-u.r+Math.sin(a)*6)}}
@@ -419,7 +530,7 @@ function draw(){
  if(rune){const d=RUNES[rune.type],y=rune.y+Math.sin(time*3)*5;
   const glow=g.createRadialGradient(rune.x,y,4,rune.x,y,55);glow.addColorStop(0,d.color+'cc');glow.addColorStop(1,d.color+'00');g.fillStyle=glow;circle(rune.x,y,55);
   g.fillStyle='#fff';g.font='24px system-ui';g.fillText(d.icon,rune.x,y+8);g.font="600 13px 'Exo 2',system-ui";g.fillText(d.name,rune.x,y+36)}
- units.filter(u=>!u.dead).sort((a,b)=>a.y-b.y).forEach(drawUnit);
+ units.filter(u=>!u.dead).sort((a,b)=>a.y-b.y).forEach(drawUnit);g.globalAlpha=1;
  for(const s of shots){
   if(s.hook){g.strokeStyle='#c9c9c9';g.lineWidth=3;g.setLineDash([6,4]);g.beginPath();g.moveTo(s.by.x,s.by.y);g.lineTo(s.x,s.y);g.stroke();g.setLineDash([]);g.lineWidth=1}
   const col=s.line?s.color:TEAM[s.by.team][2];g.shadowColor=col;g.shadowBlur=14;g.fillStyle=col;circle(s.x,s.y,s.r);g.fillStyle='#fff';circle(s.x,s.y,Math.min(4,s.r/2));g.shadowBlur=0}
@@ -442,7 +553,7 @@ function draw(){
  // мінікарта
  const mw=Math.min(220,vw*.3),mx=12,my=vw<760?52:12,mh=56;
  g.fillStyle='#0b1110dd';g.fillRect(mx,my,mw,mh);g.fillStyle='#766749';g.fillRect(mx,my+mh/2-6,mw,12);g.fillStyle='#1f5774';g.fillRect(mx+mw/2-3,my,6,mh);
- for(const u of units)if(!u.dead){g.fillStyle=u===me?'#f0c65a':TEAM[u.team][2];const x=mx+u.x/W*mw,y=my+mh/2+(u.y-MID)/560*mh;
+ for(const u of units)if(!u.dead&&!(u.ghost>0&&u.team!==me.team)){g.fillStyle=u===me?'#f0c65a':TEAM[u.team][2];const x=mx+u.x/W*mw,y=my+mh/2+(u.y-MID)/560*mh;
   if(u.kind==='hero')circle(x,y,4.5);else{const k=u.kind==='creep'?3:7;g.fillRect(x-k/2,y-k/2,k,k)}}
  if(rune){g.fillStyle=RUNES[rune.type].color;circle(mx+rune.x/W*mw,my+mh/2+(rune.y-MID)/560*mh,4)}
  g.strokeStyle='#4a4a38';g.strokeRect(mx,my,mw,mh);
@@ -471,6 +582,15 @@ function toggleSound(){muted=!muted;$('mute').textContent=muted?'🔇':'🔊'}
 $('mute').onclick=toggleSound;
 const unlock=()=>{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()};
 addEventListener('pointerdown',unlock);addEventListener('keydown',e=>{unlock();if(e.code==='KeyM')toggleSound()});
+function invokerHud(){
+ const set=(k,left,max,ready)=>{const el=$('k'+k),cd=el.querySelector('.cd');el.classList.toggle('ready',ready);el.classList.remove('off');
+  cd.style.setProperty('--p',left>0?100*left/max+'%':'0%');cd.textContent=left>0?Math.ceil(left):''};
+ for(const k of['q','w','e'])set(k,0,1,me.orbs.includes(k));
+ set('r',me.cool.r,HEROES.invoker.r[1],me.orbs.length===3&&me.cool.r<=0);
+ for(const[i,k]of['d','f'].entries()){const id=me.spells[i],sp=SPELLS[id],el=$('k'+k);
+  if(el.dataset.id!==String(id)||el.querySelector('small').textContent!==(sp?.name||'')){el.dataset.id=String(id);el.innerHTML=`<kbd>${k.toUpperCase()}</kbd>${sp?.icon||'·'}<small>${sp?.name||''}</small><div class="cd"></div>`}
+  set(k,sp?me.sc[id]||0:0,sp?.cd||1,!!sp&&!(me.sc[id]>0))}
+}
 function hud(){
  if(!me||over)return;listen();const d=HEROES[me.type],need=me.lvl*120;
  $('hLvl').textContent=me.lvl+' рів.';
@@ -478,10 +598,11 @@ function hud(){
  $('xpFill').style.width=(me.lvl<10?100*me.xp/need:100)+'%';$('xpText').textContent=me.lvl<10?`досвід ${me.xp} / ${need}`:'макс. рівень';
  $('gold').textContent='🪙 '+me.gold;
  [100,100,80].forEach((c,i)=>$('b'+(i+1)).classList.toggle('poor',me.gold<c));
- for(const k of['q','w','r']){const el=$('k'+k),locked=k==='r'&&me.lvl<ULT,left=me.cool[k];
+ if(me.type==='invoker')invokerHud();
+ else for(const k of['q','w','r']){const el=$('k'+k),locked=k==='r'&&me.lvl<ULT,left=me.cool[k];
   el.classList.toggle('off',locked);el.classList.toggle('ready',!locked&&left<=0&&(k!=='w'||me.type!=='pudge'||me.rot));
   const cd=el.querySelector('.cd');cd.style.setProperty('--p',100*left/d[k][1]+'%');cd.textContent=locked?'🔒':left>0?Math.ceil(left):''}
- const[a,b]=me.team?[bot,me]:[me,bot];$('kA').textContent=a.kills;$('kB').textContent=b.kills;
+ const score=t=>heroes().reduce((n,h)=>n+(h.team===t?h.kills:0),0);$('kA').textContent=score(0);$('kB').textContent=score(1);
  $('clock').textContent=`${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')}`;
 }
 
@@ -490,26 +611,26 @@ const track=e=>{const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mous
 addEventListener('mousemove',track);
 addEventListener('contextmenu',e=>e.preventDefault());
 function order(h,p){if(over||h.dead||h.busy>0)return;
- const v=units.find(v=>!v.dead&&v.team!==h.team&&Math.hypot(v.x-p.x,v.y-p.y)<v.r+8);
+ const v=units.find(v=>!v.dead&&v.team!==h.team&&!(v.ghost>0)&&Math.hypot(v.x-p.x,v.y-p.y)<v.r+8);
  h.target=v&&!shielded(v)?v:null;h.move=h.target?null:{x:p.x,y:p.y}}
 function apply(h,c){
  const p={x:+c.x,y:+c.y},ok=Number.isFinite(p.x)&&Number.isFinite(p.y);
  if(c.c==='order'&&ok)order(h,p);
- if(c.c==='cast'&&ok&&['q','w','r'].includes(c.k))cast(h,c.k,p);
+ if(c.c==='cast'&&ok&&['q','w','e','r','d','f'].includes(c.k))cast(h,c.k,p);
  if(c.c==='buy'&&[0,1,2].includes(c.i))buy(h,c.i)}
 function act(c){if(over)return;if(net?.role==='guest')send(c);else apply(me,c)}
 cv.addEventListener('mousedown',e=>{if(over)return;track(e);act({c:'order',...world()})});
 addEventListener('keydown',e=>{if(over||e.repeat)return;
- const k={KeyQ:'q',KeyW:'w',KeyR:'r'}[e.code];if(k)act({c:'cast',k,...world()});
+ const k={KeyQ:'q',KeyW:'w',KeyE:'e',KeyR:'r',KeyD:'d',KeyF:'f'}[e.code];if(e.code==='KeyH')$('book').classList.toggle('closed');if(k)act({c:'cast',k,...world()});
  const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)act({c:'buy',i})});
 [0,1,2].forEach(i=>$('b'+(i+1)).onclick=()=>act({c:'buy',i}));
 let chosen='pudge';
 for(const[k,d]of Object.entries(HEROES)){const b=document.createElement('button');b.className='hero';b.style.setProperty('--c',d.c);
  const stats=['Міцність','Здібності','Дальність'].map((n,i)=>`<span class="stat">${n}<i style="--v:${d.bars[i]}%"></i></span>`).join('');
- b.innerHTML=`<span class="emb">${d.name[0]}</span><h2>${d.name}</h2><p>${d.desc}</p><span>${stats}</span><ul>${['q','w','r'].map((a,i)=>`<li>${d.icons[i]} <b>${a.toUpperCase()}</b> ${d[a][0]}</li>`).join('')}</ul>`;
+ b.innerHTML=`<span class="emb">${d.ab}</span><h2>${d.name}</h2><p>${d.desc}</p><span>${stats}</span><ul>${k==='invoker'?'<li>🔵 <b>Q</b> Quas · 🟣 <b>W</b> Wex</li><li>🟠 <b>E</b> Exort · 🌀 <b>R</b> Invoke</li><li><b>D, F</b> заклинання</li>':['q','w','r'].map((a,i)=>`<li>${d.icons[i]} <b>${a.toUpperCase()}</b> ${d[a][0]}</li>`).join('')}</ul>`;
  b.dataset.hero=k;b.setAttribute('aria-pressed',k==='pudge');
  b.onclick=()=>{chosen=k;for(const x of $('heroes').children)x.setAttribute('aria-pressed',x===b)};$('heroes').append(b)}
-const KEYS=['id','kind','type','team','x','y','r','hp','max','range','face','walk','swing','flash','stun','aim','rot','dead','lvl','xp','gold','kills','cool','move','respawn','haste','dd','deaths','earned','aegis'];
+const KEYS=['id','kind','type','team','x','y','r','hp','max','range','face','walk','swing','flash','stun','aim','rot','dead','lvl','xp','gold','kills','cool','move','respawn','haste','dd','deaths','earned','aegis','silence','disarm','unleash','busy','ghost','alacrity','orbs','spells','sc','spirit'];
 function snapshot(){
  const s={time,shake,banner,rune,fx,ev:events,
   units:units.map(u=>{const o={};for(const k of KEYS)if(u[k]!==undefined)o[k]=u[k];return o}),
@@ -521,7 +642,7 @@ function receive(text){
   const jump=Math.hypot(n.x-u.x,n.y-u.y)>150,x=jump?n.x:u.x,y=jump?n.y:u.y;return Object.assign(u,n,{x,y,nx:n.x,ny:n.y})});
  shots=s.shots;fx=s.fx;time=s.time;shake=s.shake;banner=s.banner;rune=s.rune;
  for(const e of s.ev)burst(...e);
- me=units.find(u=>u.kind==='hero'&&u.team===1);bot=units.find(u=>u.kind==='hero'&&u.team===0)}
+ me=units.find(u=>u.id===net.you)}
 // гість не рахує гру, а лише плавно показує те, що надіслав хост
 function follow(dt){
  const k=Math.min(1,dt*18);
@@ -529,42 +650,66 @@ function follow(dt){
  for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=120*dt;q.vx*=.96;q.t-=dt}
  parts=parts.filter(q=>q.t>0)}
 
-function send(m){if(net?.conn?.open)net.conn.send(m)}
+function send(m){for(const c of net?.conns||[net?.conn])if(c?.open)c.send(m)}
 const status=t=>$('net').textContent=t;
-function busy(b){for(const id of['solo','host','join'])$(id).disabled=b&&id!=='solo';
+function busy(b){for(const id of['host','join'])$(id).disabled=b;
+ if(window.ARTIFACT){for(const id of['host','join','code'])$(id).hidden=true;status('Тут можна грати з ботами. Онлайн працює у версії на GitHub.');return}
  if(!window.Peer){$('host').disabled=$('join').disabled=true;status('Онлайн недоступний: не вдалося завантажити бібліотеку з\'єднання.')}}
 function leave(text){const n=net;net=null;n?.peer.destroy();over=true;menu();status(text)}
 const ERRORS={'peer-unavailable':'Кімнату з таким кодом не знайдено.','unavailable-id':'Такий код уже зайнятий. Створи кімнату ще раз.'};
 const fail=n=>e=>{if(net===n)leave(ERRORS[e.type]||'Не вдалося з\'єднатися ('+e.type+'). Спробуй ще раз або іншу мережу.')};
 const PREFIX='minidota-op22-';
 
-$('solo').onclick=()=>{const n=net;net=null;n?.peer.destroy();status('');start(chosen)};
+const types=Object.keys(HEROES);
+// вільні місця займають боти з героями, яких ще немає в матчі
+function fill(slots,size){
+ for(const team of[0,1])while(slots.filter(s=>s.team===team).length<size){
+  const free=types.filter(t=>!slots.some(s=>s.type===t));slots.push({type:free[Math.random()*free.length|0],team,ctl:'bot'})}
+ return slots}
+function quit(){const n=net;net=null;n?.peer.destroy();$('begin').hidden=true}
+$('size').onchange=()=>$('allyBox').hidden=$('size').value!=='2'||!!window.ARTIFACT;
+$('solo').onclick=()=>{quit();busy(false);if(!window.ARTIFACT)status('');start(fill([{type:chosen,team:0,ctl:'me'}],+$('size').value),true)};
+
+function lobby(n){
+ const size=+$('size').value,count=n.conns.filter(c=>c.hero).length;
+ status(`Код кімнати: ${n.code}. Гравців: ${count+1} з ${size*2}. ${size===2?'Вільні місця займуть боти.':''} Не закривай сторінку.`);
+ $('begin').hidden=!count}
 $('host').onclick=()=>{
- net?.peer.destroy();
- const code=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join(''),mine=chosen;
- const n=net={role:'host',peer:new Peer(PREFIX+code)};busy(true);status('Створюю кімнату…');
- n.peer.on('open',()=>status(`Код кімнати: ${code}. Надішли його другові й не закривай сторінку.`));
+ quit();
+ const code=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+ const n=net={role:'host',code,conns:[],peer:new Peer(PREFIX+code)};busy(true);status('Створюю кімнату…');
+ n.peer.on('open',()=>lobby(n));
  n.peer.on('error',fail(n));
  n.peer.on('connection',conn=>{
-  if(n.conn){conn.on('open',()=>conn.close());return}
-  n.conn=conn;
+  conn.on('open',()=>{if(!over||n.conns.length>=+$('size').value*2-1){conn.close();return}n.conns.push(conn)});
   conn.on('data',m=>{if(net!==n||!m)return;
-   if(m.t==='join'&&over&&HEROES[m.hero]){events=[];status('');start(mine,m.hero);send({t:'start',hero:m.hero,s:snapshot()})}
-   else if(!over)apply(bot,m)});
-  conn.on('close',()=>{if(net===n)leave('Друг від\'єднався.')})});
+   if(m.t==='join'&&over&&HEROES[m.hero]&&n.conns.includes(conn)){conn.hero=m.hero;lobby(n)}
+   else if(!over&&conn.unit)apply(conn.unit,m)});
+  conn.on('close',()=>{if(net!==n)return;n.conns=n.conns.filter(c=>c!==conn);
+   if(over)lobby(n);else if(conn.unit)conn.unit.ctl='bot'})});
+};
+$('size').addEventListener('change',()=>{if(net?.role==='host'&&over){quit();busy(false);status('Формат змінено. Створи кімнату ще раз.')}});
+$('begin').onclick=()=>{
+ const n=net;if(!n)return;const size=+$('size').value,guests=n.conns.filter(c=>c.hero);if(!guests.length)return;
+ const order=size===1?[1]:$('ally').checked?[0,1,1]:[1,0,1];
+ const slots=[{type:chosen,team:0,ctl:'me'},...guests.map((c,i)=>({type:c.hero,team:order[i],ctl:'human'}))];
+ events=[];status('');$('begin').hidden=true;
+ const made=start(fill(slots,size),false);
+ guests.forEach((c,i)=>{c.unit=made[i+1]});
+ const s=snapshot();for(const c of guests)c.send({t:'start',you:c.unit.id,s});
 };
 $('join').onclick=()=>{
  const code=$('code').value.trim().toUpperCase();if(code.length!==5){status('Введи код із 5 символів.');return}
- net?.peer.destroy();
+ quit();
  const n=net={role:'guest',peer:new Peer()},mine=chosen;busy(true);status('Підключаюся…');
  n.peer.on('error',fail(n));
  n.peer.on('open',()=>{
   n.conn=n.peer.connect(PREFIX+code,{reliable:true});
-  n.conn.on('open',()=>send({t:'join',hero:mine}));
+  n.conn.on('open',()=>{send({t:'join',hero:mine});status('Ти в кімнаті. Чекаємо, поки хост почне гру…')});
   n.conn.on('data',m=>{if(net!==n)return;
-   if(m.t==='start'){units=[];parts=[];receive(m.s);over=false;status('');showGame(m.hero)}
+   if(m.t==='start'){units=[];parts=[];n.you=m.you;receive(m.s);over=false;status('');showGame(me.type)}
    else if(m.t==='state'&&!over){receive(m.s);if(m.winner!==undefined)end(m.winner)}});
-  n.conn.on('close',()=>{if(net===n)leave('Хост від\'єднався.')})});
+  n.conn.on('close',()=>{if(net===n)leave('Хост від\'єднався або кімната вже повна.')})});
 };
 busy(false);
 
